@@ -16,6 +16,13 @@
   --color-on-primary: #faf9f6;
   --color-line: #e4e4e0;
 
+  /* ── Layout ───────────────────────────────────────────────────
+     Height of the fixed header, used to offset page content and to
+     anchor the mobile nav overlay. Keep in sync with SiteHeader's
+     padding: 16+42+16+1border = 75, 18+46+18+1border = 83. */
+  --spacing-header: 75px;
+  --spacing-header-lg: 83px;
+
   /* ── Fonts ────────────────────────────────────────────────── */
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;

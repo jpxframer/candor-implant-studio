@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -11,10 +14,45 @@ const NAV_LINKS = [
 ] as const;
 
 export function SiteHeader() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  // The overlay covers the page, so stop the page behind it from scrolling.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isMenuOpen]);
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isMenuOpen]);
+
+  // Resizing up to the desktop layout would otherwise leave the overlay stuck open.
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setIsMenuOpen(false);
+    };
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, []);
+
   return (
-    <header className="w-full border-b border-line bg-page">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-page">
       <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-5 py-4 lg:px-[72px] lg:py-[18px]">
-        <Link href="/" className="flex w-[125px] items-center gap-[3px]">
+        <Link
+          href="/"
+          className="flex w-[125px] items-center gap-[3px]"
+          onClick={() => setIsMenuOpen(false)}
+        >
           <Image
             src="/icons/logo-mark.svg"
             alt=""
@@ -51,11 +89,48 @@ export function SiteHeader() {
         </div>
 
         <div className="lg:hidden">
-          <Button aria-label="Open menu" className="p-2">
-            <Image src="/icons/menu.svg" alt="" width={24} height={24} />
+          <Button
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-nav"
+            onClick={() => setIsMenuOpen((open) => !open)}
+            className="p-2"
+          >
+            <Image
+              src={isMenuOpen ? "/icons/close.svg" : "/icons/menu.svg"}
+              alt=""
+              width={24}
+              height={24}
+            />
           </Button>
         </div>
       </div>
+
+      {isMenuOpen && (
+        <div
+          id="mobile-nav"
+          className="fixed inset-x-0 top-header bottom-0 flex flex-col bg-page px-5 py-6 lg:hidden"
+        >
+          <nav className="flex flex-col">
+            {NAV_LINKS.map(({ label, href }) => (
+              <Link
+                key={label}
+                href={href}
+                onClick={() => setIsMenuOpen(false)}
+                className="border-b border-line py-4 text-body text-secondary transition-colors hover:text-accent"
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <Button
+            className="mt-6 w-full px-5 py-3"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            Am I a candidate?
+          </Button>
+        </div>
+      )}
     </header>
   );
 }
