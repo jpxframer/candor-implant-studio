@@ -89,7 +89,9 @@ export function SiteHeader() {
         {/* Display is toggled on the wrapper: `hidden` on the Button itself
             would lose to the `inline-flex` in its own base classes. */}
         <div className="hidden lg:block">
-          <Button className="px-4 py-3">Am I a candidate?</Button>
+          <Button href="#candidate" className="px-4 py-3">
+            Am I a candidate?
+          </Button>
         </div>
 
         <div className="lg:hidden">
@@ -128,6 +130,7 @@ export function SiteHeader() {
             ))}
           </nav>
           <Button
+            href="#candidate"
             className="mt-6 w-full px-5 py-3"
             onClick={() => setIsMenuOpen(false)}
           >

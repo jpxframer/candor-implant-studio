@@ -69,7 +69,7 @@ export function Pricing() {
                   per arch, or from $329 a month with approved financing
                 </p>
               </div>
-              <Button className="w-full px-5 py-3 lg:w-fit">
+              <Button href="#candidate" className="w-full px-5 py-3 md:w-fit">
                 Am I a candidate?
               </Button>
               <p className="text-body-sm text-secondary lg:text-body-sm-lg">

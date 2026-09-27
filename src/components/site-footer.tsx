@@ -1,13 +1,27 @@
 import Image from "next/image";
 
-const COLUMNS = [
-  { label: "Visit", lines: ["7150 E Camelback Rd, Scottsdale, AZ 85251"] },
+/* A line with an `href` renders as a link; the rest stay plain text. The
+   shape is annotated rather than inferred with `as const`, so destructuring
+   `href` off the lines that don't carry one still typechecks. */
+type FooterLine = { text: string; href?: string };
+
+const COLUMNS: { label: string; lines: FooterLine[] }[] = [
+  {
+    label: "Visit",
+    lines: [{ text: "7150 E Camelback Rd, Scottsdale, AZ 85251" }],
+  },
   {
     label: "Hours",
-    lines: ["Monday to Thursday, 8am to 5pm. Friday, 8am to 2pm."],
+    lines: [{ text: "Monday to Thursday, 8am to 5pm. Friday, 8am to 2pm." }],
   },
-  { label: "Talk to Us", lines: ["(480) 555 0142", "Am I a candidate?"] },
-] as const;
+  {
+    label: "Talk to Us",
+    lines: [
+      { text: "(480) 555 0142", href: "tel:+14805550142" },
+      { text: "Am I a candidate?", href: "#candidate" },
+    ],
+  },
+];
 
 export function SiteFooter() {
   return (
@@ -38,15 +52,28 @@ export function SiteFooter() {
               </p>
             </div>
 
-            <div className="flex flex-col gap-4 lg:w-[818px] lg:shrink-0 lg:flex-row lg:gap-[100px]">
+            <div className="flex flex-col gap-4 md:flex-row md:gap-8 lg:w-[818px] lg:shrink-0 lg:gap-[100px]">
               {COLUMNS.map(({ label, lines }) => (
-                <div key={label} className="flex flex-col gap-1 lg:flex-1">
+                <div key={label} className="flex flex-col gap-1 md:flex-1">
                   <p className="text-lead text-ink-900">{label}</p>
-                  {lines.map((line) => (
-                    <p key={line} className="text-body-sm-lg text-secondary">
-                      {line}
-                    </p>
-                  ))}
+                  {lines.map(({ text, href }) =>
+                    href ? (
+                      /* Plain anchors: a fragment and a `tel:` are not app
+                         routes, and the router would swallow the fragment's
+                         focus behaviour. See ui/button.tsx. */
+                      <a
+                        key={text}
+                        href={href}
+                        className="w-fit text-body-sm-lg text-secondary underline-offset-4 transition-colors hover:text-accent hover:underline"
+                      >
+                        {text}
+                      </a>
+                    ) : (
+                      <p key={text} className="text-body-sm-lg text-secondary">
+                        {text}
+                      </p>
+                    ),
+                  )}
                 </div>
               ))}
             </div>

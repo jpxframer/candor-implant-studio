@@ -35,7 +35,7 @@ export function Surgeon() {
             <div className="flex flex-col gap-4 lg:w-[384px] lg:gap-6">
               {/* Unlike the other sections, this eyebrow stays at the desktop
                   size and gap on mobile too. */}
-              <h2 className="flex items-center gap-2 text-title-lg font-medium whitespace-nowrap text-accent">
+              <h2 className="flex items-center gap-[2px] text-title-lg font-medium whitespace-nowrap text-accent lg:gap-2">
                 <span>05.</span>
                 <span>Your surgeon</span>
               </h2>

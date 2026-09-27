@@ -2,7 +2,8 @@
 
 > Living handoff doc. **Update the Progress table and Decisions log every time a section lands**, so any future session can resume cold without re-deriving context.
 
-Last updated: 2026-09-27 — FAQ and footer complete. Homepage finished.
+Last updated: 2026-09-27 — CTAs wired to in-page anchors, sticky "Call Us" CTA
+added for mobile/tablet, and a tablet (`md`) pass over the layout.
 
 ---
 
@@ -21,6 +22,8 @@ A Next.js implementation of the Candor Implant Studio homepage, built **section 
 | Mobile page | `22805:588` | 390 wide |
 | Hero (desktop) | `22805:231` | 1440 × 1313 |
 | Hero (mobile) | `22805:589` | 390 × 1026 |
+| Sticky "Call Us" CTA | `22822:715` | 136 × 53 |
+| Surgeon eyebrow (mobile, respaced) | `22805:772` | — |
 
 Pull a node with the Figma MCP: `get_design_context` with the file key + node ID. **Load the `figma-design-to-code` guidance first** (`skill://figma/figma-design-to-code/SKILL.md` via the MCP resource) — the tool requires it.
 
@@ -54,7 +57,8 @@ src/
     candidate-quiz.tsx   # 3-question quiz → result form (client)
     faq.tsx              # question accordion (client)
     site-footer.tsx
-    ui/button.tsx        # primary | secondary
+    sticky-call.tsx      # floating tel: CTA, mobile + tablet only
+    ui/button.tsx        # primary | secondary; renders <a> when given href
     ui/before-after.tsx  # draggable comparison slider (client)
   lib/utils.ts        # cn()
 public/
@@ -66,7 +70,7 @@ public/
   images/surgeon/  dr-elena-marsh.png (1024²)
   icons/   logo-mark.svg, menu.svg, close.svg, rating-star.svg,
            drag-handle.svg, play-circle.svg, arrow-left.svg, arrow-right.svg,
-           chevron-down.svg
+           chevron-down.svg, phone.svg
 ```
 
 **Third-party image.** `images/pricing/aftercare.jpg` is the only asset not from
@@ -136,7 +140,19 @@ rather than pushing it down. While open it swaps the icon to `close.svg`, locks
 past `lg` (otherwise it would be stuck open on desktop). It is conditionally
 rendered rather than toggled with `[hidden]` — see gotcha #1 about display
 conflicts.
-- Breakpoint: **`lg` (1024px)** is the only one used. Below it = mobile frame, at/above = desktop frame.
+- Breakpoints: **`lg` (1024px)** is the frame boundary — below it = mobile frame,
+  at/above = desktop frame. **`md` (768px)** is a *tablet* refinement only: there
+  is no tablet frame, so it never introduces new design, it just lets a tablet
+  take the desktop treatment early where the mobile one wastes the width. What
+  moves to `md`, and nothing else:
+  - hero CTA row and the pricing CTA size to their content instead of filling
+  - hero pills flatten to the single desktop row (`md:flex`, 19px gap, 48px inset)
+  - straight-answers stat cards go 3-up, footer contact columns go 3-up
+  - quiz option cards go 2-up (4-up still waits for `lg`), and the booking form
+    puts its two fields and the submit button on one row
+  **The nav deliberately stays mobile until `lg`** — the hamburger and overlay
+  are the one thing that is consistent across phone and tablet. The sticky
+  "Call Us" CTA stays through tablet too.
 - Vertical rhythm uses `mt-*` rather than parent `gap-*`, because the gaps differ per breakpoint (e.g. rating sits 24px below buttons on mobile but 50px on desktop).
 
 **Hero spacing (measured from the frames)**
@@ -229,7 +245,12 @@ Pills use `grid grid-cols-2 … lg:flex` — grid gives the mobile 2-then-1 layo
 
 - **The photo changes position in the reading order**: mobile runs copy → portrait → credentials, desktop puts the portrait in its own left column beside both. Done with **one grid and `order-*` / explicit placement**, not duplicated markup: the portrait is `order-2 … lg:col-start-1 lg:row-span-2`, copy `order-1 … lg:col-start-2 lg:row-start-1`, credentials `order-3 … lg:col-start-2 lg:row-start-2`. Track: `lg:grid-cols-[520px_1fr]`.
 - Portrait is `aspect-square` on mobile, `lg:aspect-[520/587]` on desktop.
-- **Exception worth knowing:** this section's eyebrow uses the *desktop* title size and 8px gap at **both** breakpoints (`text-title-lg`, `gap-2`), unlike sections 01–04 which step down to `text-title`/`gap-[2px]` on mobile. That is what the mobile frame specifies — don't "normalise" it.
+- **Exception worth knowing:** this section's eyebrow uses the *desktop* title
+  size at **both** breakpoints (`text-title-lg`), unlike sections 01–04 which
+  step down to `text-title` on mobile. That is still what the mobile frame
+  specifies — don't "normalise" it. The **gap**, however, was respaced by Promise
+  on 2026-09-27 (`22805:772`) to match the rest: it is now `gap-[2px] lg:gap-2`
+  like every other eyebrow. Only the type size remains exceptional.
 
 **Candidate quiz spacing (§`candidate-quiz.tsx`)**
 
@@ -251,6 +272,17 @@ Pills use `grid grid-cols-2 … lg:flex` — grid gives the mobile 2-then-1 layo
 - **Progress fill is computed** as `N / 3`. The frame's own fills don't map to a clean fraction and disagree with each other (383/1296 = 29.6% desktop vs 127/350 = 36.3% mobile for the same question 1), so they look hand-placed.
 - In the frame, question 1's *first card* is drawn selected — that is the design showing the selected state, not a default. Nothing is selected on load.
 - **Open question:** the written direction asks for "a full width container with a thin border and generous inner padding", but neither delivered frame has that container — content sits directly on the page. The frames were followed. Add the border if that direction was the intent.
+
+**Sticky "Call Us" CTA (§`sticky-call.tsx`)** — `22822:715`. A `fixed`
+bottom-right button, 136 × 53, parked against the 20px page gutter, mounted from
+`page.tsx` after the footer. **Mobile and tablet only** (`lg:hidden`): booking is
+overwhelmingly a phone action, and on desktop the header CTA never leaves the
+viewport. It is `z-40` against the header's `z-50`, so the mobile nav overlay
+covers it while the menu is open, and its bottom offset adds
+`env(safe-area-inset-bottom)` so it clears an iPhone home indicator (the value is
+0 everywhere else). It is the one button in the design set in **Mobile/Body
+(17/27 regular)** rather than the button type — see gotcha #12 for why that has
+to be passed as `typeClassName` and not `className`.
 
 **FAQ (§`faq.tsx`)** — left column `lg:w-[384px]` + list `lg:flex-1`, gap 32; items gap 16. Same accordion behaviour as Pricing (one open at a time, clicking the open one closes it, panels conditionally rendered) but the item chrome is a **full rounded border at both breakpoints**, where Pricing switches to a bottom rule on desktop. Reuses `chevron-down.svg`. Marked up as a `<dl>`: `<dt>` holds the toggle, `<dd>` the answer. **The frame shows five questions; Promise's copy has six** — all six ship, which is why the section measures 742 rather than the frame's 652 (exactly one 74px row + 16px gap).
 
@@ -287,7 +319,38 @@ Pills use `grid grid-cols-2 … lg:flex` — grid gives the mobile 2-then-1 layo
 9. **Headless Chrome's virtual time freezes CSS transitions.** A transformed element reports its *start* value from `getComputedStyle`, so an animated carousel looks like it never moved even when the inline style is correct. Check the inline style, or inject `*{transition:none!important}` into the page before measuring. Don't "fix" a transform that is already right.
 10. **Figma icon exports can contain the whole page.** `download_assets` on the arrow instances returned a 24×24 SVG whose contents were the entire 1440×780 section plus a `#262628` background rect, clipped to the icon box — it renders as a dark square. The `svgAssets` entries were no better: they're the *un-rotated* primitive (a vertical arrow that Figma rotates −90° via wrapper transforms). The correctly-oriented 24×24 geometry sits in the export's own `<g id="arrow-left-02-sharp">`, which is what `arrow-left.svg` / `arrow-right.svg` now contain. **Always open an exported SVG before shipping it.**
 11. **`<legend>` does not participate in a `<fieldset>`'s flex layout.** Browsers render the legend outside the fieldset's flow, so `display:flex` + `gap` on the fieldset never applies to it and it shrinks to fit instead of filling the width. The symptom is a section exactly one gap too short (546 → 496 here) with the legend at the wrong width. Use a plain element with `role="radiogroup"` + `aria-labelledby` — same grouped, named semantics, normal layout.
-12. **Killing a dev server kills the npm wrapper, not `next`.** The `next` process survives and keeps holding the port, and the next `next dev` refuses to start with "Another next dev server is already running." Free the port properly:
+12. **`Button`'s own type styles beat anything passed via `className`.** `cn()`
+   is a plain joiner, so conflicts fall back to CSS source order, and Tailwind
+   emits `text-button`/`font-medium` *after* `text-body`/`font-normal` whatever
+   order the attribute is written in. Same trap as gotcha #1, different property.
+   That is why `Button` takes a `typeClassName` prop that **replaces** the
+   default rather than competing with it.
+13. **A same-page `#fragment` must be a plain `<a>`, never `next/link`.** The
+   router intercepts the click, does a `pushState` and scrolls by hand, which
+   skips the browser's "scroll to the fragment **and focus it**" step — so the
+   page moves but keyboard focus is left at the top. Verified: with `Link` the
+   scroll lands correctly and `document.activeElement` is still `<body>`; with a
+   plain `<a>` it is the target section. A real anchor also gets smooth
+   scrolling and `scroll-margin-top` for free. `Button` now routes only `/…`
+   hrefs through `Link`; fragments and `tel:` render as `<a>`.
+   - The target still needs `tabIndex={-1}` to be focusable at all — a bare
+     `<section id>` is not, so `.focus()` on it is a silent no-op.
+14. **`scroll-behavior: smooth` needs `data-scroll-behavior="smooth"` on `<html>`.**
+   That attribute is how Next knows it may temporarily disable smooth scrolling
+   during a real route transition; without it Next warns in dev and cannot
+   suppress it. Ours is set in `layout.tsx`, and the CSS is wrapped in
+   `@media (prefers-reduced-motion: no-preference)`.
+15. **A long-running `next dev` can serve stale Tailwind CSS for newly added
+   class names.** Freshly introduced utilities (here, the `md:` variants) were
+   simply absent from the dev chunk while older ones worked, so the quiz stayed
+   one column and `flex-1` silently did nothing — which reads exactly like a
+   broken layout. `npm run build` output had all of them. **Confirm a utility is
+   actually in the generated CSS before debugging the markup**, and verify
+   layout work against `next start`, not a dev server that has been up for hours:
+   ```bash
+   grep -c -F 'md:grid-cols-2' .next/static/chunks/*.css
+   ```
+16. **Killing a dev server kills the npm wrapper, not `next`.** The `next` process survives and keeps holding the port, and the next `next dev` refuses to start with "Another next dev server is already running." Free the port properly:
    ```powershell
    Get-NetTCPConnection -State Listen -LocalPort 3000 |
      ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
@@ -302,7 +365,18 @@ npm run build                      # authoritative typecheck + build
 npm run dev -- -p 3113             # then screenshot
 ```
 
-Desktop capture is straightforward; for mobile use the iframe harness described in gotcha #2. Compare against the `get_design_context` screenshot for the node — that render is the visual target.
+Desktop capture is straightforward; for mobile use the iframe harness described
+in gotcha #2, **or** drive Chrome over CDP and set the viewport with
+`Emulation.setDeviceMetricsOverride`, which gives a true 390px viewport and
+sidesteps the Windows minimum-window-width problem entirely. Compare against the
+`get_design_context` screenshot for the node — that render is the visual target.
+
+**Verify layout work against `next start`, not a long-lived `next dev`** (gotcha
+#15). Two more things that bite when driving a dev server over CDP:
+`document.readyState` never reaches `complete` because the HMR socket stays open,
+so wait on rendered markup instead; and re-navigating to the URL already loaded
+hangs the renderer, so change the viewport and let the media queries re-evaluate
+rather than calling `Page.navigate` again.
 
 ---
 
@@ -320,9 +394,11 @@ Desktop capture is straightforward; for mobile use the iframe harness described 
 | 8 | 06. Candidate quiz (`#candidate`) | ✅ | ✅ | `22805:488` / `22805:797` — only Q1 designed |
 | 9 | 07. Questions / FAQ (`#faq`) | ✅ | ✅ | `22805:521` / `22805:830` — 6 Qs, frame shows 5 |
 | 10 | Footer | ✅ | ✅ | `22805:558` / `22805:867` |
+| 11 | Sticky "Call Us" CTA | n/a | ✅ | `22822:715` — mobile + tablet only, by design |
 
 **The homepage is complete** — every section from the desktop (`22805:230`) and
-mobile (`22805:588`) page frames is implemented.
+mobile (`22805:588`) page frames is implemented, plus the sticky CTA and a
+tablet pass that has no frame of its own.
 
 **Frame stacking.** Desktop frames butt directly together down the page —
 Hero is `y=0 h=1313`, Straight answers is `y=1313 h=527` — so a section's own
@@ -333,7 +409,13 @@ and land at the same document offsets as the frames.
 
 **Known open items**
 - The mobile nav overlay has **no Figma reference** — its layout (stacked links with dividers, full-width CTA) was designed to fit the system. Replace if a real frame exists.
-- All CTAs are inert `<button>`s; no links/anchors wired. The two video-card play buttons are inert too — there is no video source in the design. The "Am I a candidate?" buttons would naturally point at `#candidate` (the quiz) — not wired yet.
+- **CTAs are wired.** All four "Am I a candidate?" CTAs (hero, pricing, header,
+  mobile overlay) and the footer's text link point at `#candidate`; the hero's
+  "See Results" points at `#results`. The quiz section carries `tabIndex={-1}` so
+  the jump lands keyboard focus inside it. The footer phone number and the
+  sticky CTA dial `tel:+14805550142`.
+- The two video-card play buttons are still inert — there is no video source in
+  the design.
 - The quiz form has **no backend**: submitting just swaps to the confirmation state. Nothing is sent or stored.
 - Nav links point at `#results` / `#pricing` / `#surgeon` / `#faq` — **all four now resolve**. Sections with an id carry `scroll-mt-header lg:scroll-mt-header-lg` so anchor jumps clear the fixed header.
 

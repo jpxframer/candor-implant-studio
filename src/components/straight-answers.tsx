@@ -41,11 +41,11 @@ export function StraightAnswers() {
           </p>
         </div>
 
-        <dl className="mt-[26px] flex flex-col gap-4 lg:mt-[75px] lg:flex-row lg:gap-6">
+        <dl className="mt-[26px] flex flex-col gap-4 md:flex-row md:gap-6 lg:mt-[75px]">
           {STATS.map(({ value, description }) => (
             <div
               key={value}
-              className="flex flex-col gap-2 rounded-lg border border-solid border-line bg-bone-50 p-4 lg:flex-1"
+              className="flex flex-col gap-2 rounded-lg border border-solid border-line bg-bone-50 p-4 md:flex-1"
             >
               <dt className="text-statement text-forest-900 lg:text-statement-lg">
                 {value}

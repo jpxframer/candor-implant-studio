@@ -33,8 +33,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    /* data-scroll-behavior is required by the smooth scrolling set in
+       globals.css: it is how Next knows it may temporarily disable it during a
+       route transition. Without it Next warns in dev. */
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${manrope.variable} ${instrumentSerif.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>

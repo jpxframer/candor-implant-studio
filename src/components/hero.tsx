@@ -48,11 +48,19 @@ export function Hero() {
           </div>
 
           {/* Calls to action */}
-          <div className="mt-6 flex w-full flex-col gap-2 lg:w-auto lg:flex-row lg:gap-4">
-            <Button variant="primary" className="w-full px-5 py-3 lg:w-auto">
+          <div className="mt-6 flex w-full flex-col gap-2 md:w-auto md:flex-row md:gap-4">
+            <Button
+              variant="primary"
+              href="#candidate"
+              className="w-full px-5 py-3 md:w-auto"
+            >
               Am I a candidate?
             </Button>
-            <Button variant="secondary" className="w-full px-5 py-3 lg:w-auto">
+            <Button
+              variant="secondary"
+              href="#results"
+              className="w-full px-5 py-3 md:w-auto"
+            >
               See Results
             </Button>
           </div>
@@ -110,7 +118,7 @@ export function Hero() {
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent from-[65.7%] to-black/50 to-[99%] lg:from-[74.598%] lg:to-black/24 lg:to-[93.818%]"
           />
-          <div className="absolute inset-x-0 bottom-0 grid grid-cols-2 gap-2 px-2 pb-4 lg:inset-x-auto lg:left-0 lg:flex lg:gap-[19px] lg:px-12 lg:pb-12">
+          <div className="absolute inset-x-0 bottom-0 grid grid-cols-2 gap-2 px-2 pb-4 md:inset-x-auto md:left-0 md:flex md:gap-[19px] md:px-12 md:pb-12">
             {PILLS.map((label, index) => (
               <Pill
                 key={label}

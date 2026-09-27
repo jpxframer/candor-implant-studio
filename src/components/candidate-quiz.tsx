@@ -107,9 +107,15 @@ export function CandidateQuiz() {
   };
 
   return (
+    /* tabIndex={-1} is what makes the CTAs' #candidate jump land keyboard
+       focus inside the quiz: Next focuses a hash target after scrolling to it,
+       and .focus() on a plain <section> would do nothing. It stays out of the
+       tab order and draws no ring, since programmatic focus on a non-interactive
+       element doesn't match :focus-visible. */
     <section
       id="candidate"
-      className="w-full scroll-mt-header bg-page lg:scroll-mt-header-lg"
+      tabIndex={-1}
+      className="w-full scroll-mt-header bg-page outline-none lg:scroll-mt-header-lg"
     >
       <div className="mx-auto w-full max-w-[1440px] px-5 py-[25px] lg:px-[72px] lg:py-[75px]">
         <div className="flex flex-col gap-6 lg:gap-[50px]">
@@ -154,7 +160,7 @@ export function CandidateQuiz() {
                 >
                   {question.prompt}
                 </p>
-                <div className="grid gap-4 lg:grid-cols-4 lg:gap-6">
+                <div className="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-4">
                 {question.options.map(({ title, caption }) => {
                   const isSelected = answers[step] === title;
                   return (
@@ -240,7 +246,7 @@ export function CandidateQuiz() {
                     }}
                     className="flex flex-col gap-4 lg:gap-6"
                   >
-                    <div className="grid gap-4 lg:grid-cols-[1fr_1fr_auto] lg:gap-6">
+                    <div className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:gap-6">
                       <Field
                         id={`${fieldPrefix}-name`}
                         label="Your name"
@@ -262,13 +268,13 @@ export function CandidateQuiz() {
                       <div className="flex flex-col gap-2">
                         <span
                           aria-hidden
-                          className="hidden lg:block lg:text-label-lg"
+                          className="hidden md:block md:text-label lg:text-label-lg"
                         >
                           &nbsp;
                         </span>
                         <Button
                           type="submit"
-                          className="w-full px-5 py-3 lg:flex-1"
+                          className="w-full px-5 py-3 md:flex-1"
                         >
                           Book my free scan
                         </Button>

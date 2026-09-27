@@ -5,6 +5,7 @@ import { HowItWorks } from "@/components/how-it-works";
 import { Pricing } from "@/components/pricing";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { StickyCall } from "@/components/sticky-call";
 import { StraightAnswers } from "@/components/straight-answers";
 import { Surgeon } from "@/components/surgeon";
 import { Testimonials } from "@/components/testimonials";
@@ -25,6 +26,7 @@ export default function Home() {
         <Faq />
       </main>
       <SiteFooter />
+      <StickyCall />
     </>
   );
 }

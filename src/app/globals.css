@@ -125,6 +125,15 @@
   --text-tag: 12px;
 }
 
+/* The in-page CTAs and nav links glide to their section instead of jumping.
+   Anything scrolled to carries `scroll-mt-header` so the fixed header doesn't
+   cover it. See layout.tsx for the data-scroll-behavior this pairs with. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   background-color: var(--color-page);
   color: var(--color-ink-900);
