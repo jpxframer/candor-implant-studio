@@ -2,7 +2,7 @@
 
 > Living handoff doc. **Update the Progress table and Decisions log every time a section lands**, so any future session can resume cold without re-deriving context.
 
-Last updated: 2026-09-27 — Section 04 "Pricing" complete (included-items accordion).
+Last updated: 2026-09-27 — Section 05 "Your surgeon" complete.
 
 ---
 
@@ -50,6 +50,7 @@ src/
     testimonials.tsx
     how-it-works.tsx     # step carousel (client)
     pricing.tsx          # included-items accordion (client)
+    surgeon.tsx
     ui/button.tsx        # primary | secondary
     ui/before-after.tsx  # draggable comparison slider (client)
   lib/utils.ts        # cn()
@@ -59,6 +60,7 @@ public/
                         {robert,denise}-video.png, linda-avatar.png  (all 1024²)
   images/how/  step-1..4.png  (all 1024²)
   images/pricing/  included-1.png (1024², from Figma), aftercare.jpg (stock)
+  images/surgeon/  dr-elena-marsh.png (1024²)
   icons/   logo-mark.svg, menu.svg, close.svg, rating-star.svg,
            drag-handle.svg, play-circle.svg, arrow-left.svg, arrow-right.svg,
            chevron-down.svg
@@ -211,6 +213,21 @@ Pills use `grid grid-cols-2 … lg:flex` — grid gives the mobile 2-then-1 layo
 
 **Where the pricing images came from.** The frame ships only item 1's photo. Rather than fill items 2–5 with stock, items 2–4 **reuse the "How it works" photography** — the two sections describe the same journey, so the same stage genuinely wants the same picture, and it keeps the warm, consistent grading. Clinical dental stock (teal scrubs, gloved hands in open mouths) was tried first and looked badly wrong beside the brand's calm, patient-facing imagery. Only *aftercare* needed something new. If you ever want items 2–4 to be distinct photos, they're one-line swaps in the `INCLUDED` array.
 
+**Surgeon spacing (§`surgeon.tsx`)**
+
+| Gap | Mobile | Desktop |
+| --- | --- | --- |
+| Section padding (top = bottom) | 25 | 75 |
+| Between the three blocks | 24 | — |
+| Portrait ↔ copy column | — | 32 |
+| Copy ↔ credentials | 24 | 50 |
+| Eyebrow ↔ name, name ↔ quote | 16 | 24 |
+| Between credential rows | 16 | 16 |
+
+- **The photo changes position in the reading order**: mobile runs copy → portrait → credentials, desktop puts the portrait in its own left column beside both. Done with **one grid and `order-*` / explicit placement**, not duplicated markup: the portrait is `order-2 … lg:col-start-1 lg:row-span-2`, copy `order-1 … lg:col-start-2 lg:row-start-1`, credentials `order-3 … lg:col-start-2 lg:row-start-2`. Track: `lg:grid-cols-[520px_1fr]`.
+- Portrait is `aspect-square` on mobile, `lg:aspect-[520/587]` on desktop.
+- **Exception worth knowing:** this section's eyebrow uses the *desktop* title size and 8px gap at **both** breakpoints (`text-title-lg`, `gap-2`), unlike sections 01–04 which step down to `text-title`/`gap-[2px]` on mobile. That is what the mobile frame specifies — don't "normalise" it.
+
 > When a flex container **changes direction** at a breakpoint, cross-axis alignment must be scoped to that breakpoint too. Here the eyebrow has to be top-aligned beside the statement on desktop, but `items-start` on the mobile *column* would collapse the statement to its content width — so it is written `lg:items-start`, never bare `items-start`.
 
 ---
@@ -256,7 +273,8 @@ Desktop capture is straightforward; for mobile use the iframe harness described 
 | 4 | 02. Real patients (`#results`) | ✅ | ✅ | `22805:306` / `22805:652` — draggable before/after |
 | 5 | 03. How it works (`#how-it-works`) | ✅ | ✅ | `22805:387` / `22805:701` — 4-step carousel |
 | 6 | 04. Pricing (`#pricing`) | ✅ | ✅ | `22805:411` / `22805:722` — accordion |
-| 7 | — remaining sections TBD from `22805:230` / `22805:588` — | ⬜ | ⬜ | |
+| 7 | 05. Your surgeon (`#surgeon`) | ✅ | ✅ | `22805:458` / `22805:768` |
+| 8 | — remaining sections TBD from `22805:230` / `22805:588` — | ⬜ | ⬜ | |
 
 **Frame stacking.** Desktop frames butt directly together down the page —
 Hero is `y=0 h=1313`, Straight answers is `y=1313 h=527` — so a section's own
@@ -268,7 +286,7 @@ and land at the same document offsets as the frames.
 **Known open items**
 - The mobile nav overlay has **no Figma reference** — its layout (stacked links with dividers, full-width CTA) was designed to fit the system. Replace if a real frame exists.
 - All CTAs are inert `<button>`s; no links/anchors wired. The two video-card play buttons are inert too — there is no video source in the design.
-- Nav links point at `#results` / `#pricing` / `#surgeon` / `#faq`. Only `#results` exists so far (Testimonials). Sections with an id carry `scroll-mt-header lg:scroll-mt-header-lg` so anchor jumps clear the fixed header.
+- Nav links point at `#results` / `#pricing` / `#surgeon` / `#faq`. All resolve except `#faq`. Sections with an id carry `scroll-mt-header lg:scroll-mt-header-lg` so anchor jumps clear the fixed header.
 
 ---
 
