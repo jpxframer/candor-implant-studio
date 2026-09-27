@@ -2,7 +2,7 @@
 
 > Living handoff doc. **Update the Progress table and Decisions log every time a section lands**, so any future session can resume cold without re-deriving context.
 
-Last updated: 2026-09-27 — Section 05 "Your surgeon" complete.
+Last updated: 2026-09-27 — Section 06 "Candidate quiz" complete (3 questions + result form).
 
 ---
 
@@ -51,6 +51,7 @@ src/
     how-it-works.tsx     # step carousel (client)
     pricing.tsx          # included-items accordion (client)
     surgeon.tsx
+    candidate-quiz.tsx   # 3-question quiz → result form (client)
     ui/button.tsx        # primary | secondary
     ui/before-after.tsx  # draggable comparison slider (client)
   lib/utils.ts        # cn()
@@ -228,6 +229,24 @@ Pills use `grid grid-cols-2 … lg:flex` — grid gives the mobile 2-then-1 layo
 - Portrait is `aspect-square` on mobile, `lg:aspect-[520/587]` on desktop.
 - **Exception worth knowing:** this section's eyebrow uses the *desktop* title size and 8px gap at **both** breakpoints (`text-title-lg`, `gap-2`), unlike sections 01–04 which step down to `text-title`/`gap-[2px]` on mobile. That is what the mobile frame specifies — don't "normalise" it.
 
+**Candidate quiz spacing (§`candidate-quiz.tsx`)**
+
+| Gap | Mobile | Desktop |
+| --- | --- | --- |
+| Section padding (top = bottom) | 25 | 75 |
+| Header block ↔ question block | 24 | 50 |
+| Eyebrow row ↔ progress bar | 16 | 24 |
+| Eyebrow ↔ "Question N of 3" | 16 (stacked) | — (row, space-between) |
+| Prompt ↔ option cards | 24 | 50 |
+| Between option cards | 16 | 24 |
+
+- **Only question 1 was designed**, for both breakpoints. Questions 2–3, the result, the form and the confirmation were built from Promise's copy in the same system. Progress line, header row and card styling all come from the frame.
+- **Option cards use `justify-between` + `min-h`,** not the frame's literal `gap-100` / `gap-50`. With `min-h-[128px] lg:min-h-[182px]` and 16px padding the computed gap works out to exactly 50 / 100, so question 1 is pixel-identical — *and* questions 2–3, whose options have no caption, keep the same card height instead of collapsing.
+- Selecting an option auto-advances after 280ms so the selected state is visible. A **Back** link (questions 2+ and the form) and **Start over** (confirmation) are additions — the frame has no back affordance, but a quiz with no way back is a trap.
+- **Progress fill is computed** as `N / 3`. The frame's own fills don't map to a clean fraction and disagree with each other (383/1296 = 29.6% desktop vs 127/350 = 36.3% mobile for the same question 1), so they look hand-placed.
+- In the frame, question 1's *first card* is drawn selected — that is the design showing the selected state, not a default. Nothing is selected on load.
+- **Open question:** the written direction asks for "a full width container with a thin border and generous inner padding", but neither delivered frame has that container — content sits directly on the page. The frames were followed. Add the border if that direction was the intent.
+
 > When a flex container **changes direction** at a breakpoint, cross-axis alignment must be scoped to that breakpoint too. Here the eyebrow has to be top-aligned beside the statement on desktop, but `items-start` on the mobile *column* would collapse the statement to its content width — so it is written `lg:items-start`, never bare `items-start`.
 
 ---
@@ -244,7 +263,8 @@ Pills use `grid grid-cols-2 … lg:flex` — grid gives the mobile 2-then-1 layo
 8. **`flex-1` does NOT produce equal columns when the items have different padding.** `flex: 1 1 0%` distributes the *free* space equally *on top of* each item's padding + border, so a card with 48px of horizontal padding ends up wider than one with 34px. `min-w-0` does not help — it is not a min-width floor. This is exactly why the Figma video row measures 415.33 / 409.33 / 423.33 rather than three equal 416s. **Use `grid-cols-N` whenever columns must actually be equal.**
 9. **Headless Chrome's virtual time freezes CSS transitions.** A transformed element reports its *start* value from `getComputedStyle`, so an animated carousel looks like it never moved even when the inline style is correct. Check the inline style, or inject `*{transition:none!important}` into the page before measuring. Don't "fix" a transform that is already right.
 10. **Figma icon exports can contain the whole page.** `download_assets` on the arrow instances returned a 24×24 SVG whose contents were the entire 1440×780 section plus a `#262628` background rect, clipped to the icon box — it renders as a dark square. The `svgAssets` entries were no better: they're the *un-rotated* primitive (a vertical arrow that Figma rotates −90° via wrapper transforms). The correctly-oriented 24×24 geometry sits in the export's own `<g id="arrow-left-02-sharp">`, which is what `arrow-left.svg` / `arrow-right.svg` now contain. **Always open an exported SVG before shipping it.**
-11. **Killing a dev server kills the npm wrapper, not `next`.** The `next` process survives and keeps holding the port, and the next `next dev` refuses to start with "Another next dev server is already running." Free the port properly:
+11. **`<legend>` does not participate in a `<fieldset>`'s flex layout.** Browsers render the legend outside the fieldset's flow, so `display:flex` + `gap` on the fieldset never applies to it and it shrinks to fit instead of filling the width. The symptom is a section exactly one gap too short (546 → 496 here) with the legend at the wrong width. Use a plain element with `role="radiogroup"` + `aria-labelledby` — same grouped, named semantics, normal layout.
+12. **Killing a dev server kills the npm wrapper, not `next`.** The `next` process survives and keeps holding the port, and the next `next dev` refuses to start with "Another next dev server is already running." Free the port properly:
    ```powershell
    Get-NetTCPConnection -State Listen -LocalPort 3000 |
      ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
@@ -274,7 +294,8 @@ Desktop capture is straightforward; for mobile use the iframe harness described 
 | 5 | 03. How it works (`#how-it-works`) | ✅ | ✅ | `22805:387` / `22805:701` — 4-step carousel |
 | 6 | 04. Pricing (`#pricing`) | ✅ | ✅ | `22805:411` / `22805:722` — accordion |
 | 7 | 05. Your surgeon (`#surgeon`) | ✅ | ✅ | `22805:458` / `22805:768` |
-| 8 | — remaining sections TBD from `22805:230` / `22805:588` — | ⬜ | ⬜ | |
+| 8 | 06. Candidate quiz (`#candidate`) | ✅ | ✅ | `22805:488` / `22805:797` — only Q1 designed |
+| 9 | — remaining sections TBD from `22805:230` / `22805:588` — | ⬜ | ⬜ | |
 
 **Frame stacking.** Desktop frames butt directly together down the page —
 Hero is `y=0 h=1313`, Straight answers is `y=1313 h=527` — so a section's own
@@ -285,7 +306,8 @@ and land at the same document offsets as the frames.
 
 **Known open items**
 - The mobile nav overlay has **no Figma reference** — its layout (stacked links with dividers, full-width CTA) was designed to fit the system. Replace if a real frame exists.
-- All CTAs are inert `<button>`s; no links/anchors wired. The two video-card play buttons are inert too — there is no video source in the design.
+- All CTAs are inert `<button>`s; no links/anchors wired. The two video-card play buttons are inert too — there is no video source in the design. The "Am I a candidate?" buttons would naturally point at `#candidate` (the quiz) — not wired yet.
+- The quiz form has **no backend**: submitting just swaps to the confirmation state. Nothing is sent or stored.
 - Nav links point at `#results` / `#pricing` / `#surgeon` / `#faq`. All resolve except `#faq`. Sections with an id carry `scroll-mt-header lg:scroll-mt-header-lg` so anchor jumps clear the fixed header.
 
 ---

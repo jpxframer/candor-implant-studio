@@ -1,3 +1,4 @@
+import { CandidateQuiz } from "@/components/candidate-quiz";
 import { Hero } from "@/components/hero";
 import { HowItWorks } from "@/components/how-it-works";
 import { Pricing } from "@/components/pricing";
@@ -18,6 +19,7 @@ export default function Home() {
         <HowItWorks />
         <Pricing />
         <Surgeon />
+        <CandidateQuiz />
       </main>
     </>
   );
