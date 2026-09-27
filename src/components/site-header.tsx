@@ -117,7 +117,7 @@ export function SiteHeader() {
                 key={label}
                 href={href}
                 onClick={() => setIsMenuOpen(false)}
-                className="border-b border-line py-4 text-body text-secondary transition-colors hover:text-accent"
+                className="py-4 text-body text-secondary transition-colors hover:text-accent"
               >
                 {label}
               </Link>
