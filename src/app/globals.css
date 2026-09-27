@@ -30,7 +30,11 @@
   /* ── Type scale ───────────────────────────────────────────────
      Figma letterSpacing is expressed as a percentage of font size;
      the px values below are that percentage already resolved.
-     `-lg` variants are the Desktop styles, bare names are Mobile. */
+
+     `-lg` ALWAYS means "the Desktop half of a breakpoint pair", applied
+     as `text-foo lg:text-foo-lg`. Styles that are NOT breakpoint pairs
+     (Body, Body Large, Button, Caption) are spelled out in full, which
+     is why Figma's "Body Large" is `body-large` and not `body-lg`. */
 
   /* Display — Manrope Regular */
   --text-display: 48px;
@@ -56,11 +60,23 @@
   --text-title-lg--line-height: 28px;
   --text-title-lg--letter-spacing: -0.3px;
 
+  /* Statement — Manrope Regular */
+  --text-statement: 26px;
+  --text-statement--line-height: 34px;
+  --text-statement--letter-spacing: -0.39px;
+  --text-statement-lg: 40px;
+  --text-statement-lg--line-height: 52px;
+  --text-statement-lg--letter-spacing: -1px;
+
   /* Body — Manrope Regular */
   --text-body: 18px;
   --text-body--line-height: 29px;
-  --text-body-lg: 20px;
-  --text-body-lg--line-height: 32px;
+  --text-body-large: 20px;
+  --text-body-large--line-height: 32px;
+  --text-body-sm: 15px;
+  --text-body-sm--line-height: 24px;
+  --text-body-sm-lg: 16px;
+  --text-body-sm-lg--line-height: 26px;
 
   /* UI — Manrope Medium / Regular */
   --text-button: 16px;

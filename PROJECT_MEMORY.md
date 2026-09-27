@@ -2,7 +2,7 @@
 
 > Living handoff doc. **Update the Progress table and Decisions log every time a section lands**, so any future session can resume cold without re-deriving context.
 
-Last updated: 2026-09-27 — Fixed header + working mobile nav overlay.
+Last updated: 2026-09-27 — Section 01 "Straight answers" complete (desktop + mobile).
 
 ---
 
@@ -46,6 +46,7 @@ src/
   components/
     site-header.tsx
     hero.tsx
+    straight-answers.tsx
     ui/button.tsx     # primary | secondary
   lib/utils.ts        # cn()
 public/
@@ -75,15 +76,20 @@ Everything lives in one `@theme` block. **Never hardcode a hex or a font size in
 | `bone-50` / `page` / `on-primary` | `#FAF9F6` | semantic/background/page |
 | `line` | `#E4E4E0` | semantic/border/default |
 
-**Type scale** — bare name = Mobile, `-lg` suffix = Desktop. Applied as `text-display lg:text-display-lg`.
+**Type scale** — for breakpoint pairs, the bare name is Mobile and `-lg` is Desktop, applied as `text-display lg:text-display-lg`. See the naming rule below the table.
 
 | Token | Size / line-height / tracking |
 | --- | --- |
 | `display` → `display-lg` | 48/52/−1.68px → 96/100/−4.32px |
 | `display-italic` → `-lg` | 53/52/−0.53px → 106/100/−1.06px |
+| `statement` → `statement-lg` | 26/34/−0.39px → 40/52/−1px |
 | `title` → `title-lg` | 18/26/−0.18px → 20/28/−0.3px |
-| `body` / `body-lg` | 18/29 · 20/32 |
-| `button` / `caption` | 16/20 · 14/20 |
+| `body-sm` → `body-sm-lg` | 15/24 → 16/26 |
+| `body` | 18/29 — standalone, both breakpoints |
+| `body-large` | 20/32 — standalone, both breakpoints |
+| `button` / `caption` | 16/20 · 14/20 — standalone |
+
+> **Naming rule:** `-lg` *always* means "the Desktop half of a breakpoint pair", used as `text-foo lg:text-foo-lg`. Styles that aren't breakpoint pairs get their full name — which is why Figma's "Body Large" is **`body-large`**, not `body-lg`. Without that, `body-lg` (a style) and `body-sm-lg` (a breakpoint variant) would mean two different things with the same suffix.
 
 > **Figma letter-spacing is a percentage of font size**, not px. Figma shows `-4.5` for Desktop/Display; that means −4.5% of 96px = **−4.32px**. Always resolve the percentage before putting it in a token.
 
@@ -125,6 +131,18 @@ lg:top-[-42.64%] lg:left-0 lg:h-[209.03%] lg:w-full    /* desktop: wider room sh
 
 Pills use `grid grid-cols-2 … lg:flex` — grid gives the mobile 2-then-1 layout with the third pill hugging via `justify-self-start`, and `lg:flex` flattens it to a single row.
 
+**Straight answers spacing (§`straight-answers.tsx`)**
+
+| Gap | Mobile | Desktop |
+| --- | --- | --- |
+| Section padding (top = bottom) | 25 | 75 |
+| Eyebrow ↔ statement | 24 (stacked) | 228 (side by side) |
+| Statement ↔ stat cards | 26 | 75 |
+| Between stat cards | 16 | 24 |
+| Card padding | 16 | 16 |
+
+> When a flex container **changes direction** at a breakpoint, cross-axis alignment must be scoped to that breakpoint too. Here the eyebrow has to be top-aligned beside the statement on desktop, but `items-start` on the mobile *column* would collapse the statement to its content width — so it is written `lg:items-start`, never bare `items-start`.
+
 ---
 
 ## 5. Gotchas already hit (don't re-litigate)
@@ -160,8 +178,16 @@ Desktop capture is straightforward; for mobile use the iframe harness described 
 | # | Section | Desktop | Mobile | Notes |
 | --- | --- | --- | --- | --- |
 | 1 | Header / nav | ✅ | ✅ | Fixed; mobile overlay nav working (no Figma reference — designed to match) |
-| 2 | Hero | ✅ | ✅ | |
-| 3 | — remaining sections TBD from `22805:230` / `22805:588` — | ⬜ | ⬜ | |
+| 2 | Hero | ✅ | ✅ | `22805:231` / `22805:589` |
+| 3 | 01. Straight answers | ✅ | ✅ | `22805:284` / `22805:631` — no assets, pure type |
+| 4 | — remaining sections TBD from `22805:230` / `22805:588` — | ⬜ | ⬜ | |
+
+**Frame stacking.** Desktop frames butt directly together down the page —
+Hero is `y=0 h=1313`, Straight answers is `y=1313 h=527` — so a section's own
+top/bottom padding *is* the gap to its neighbours. Mobile frames do the same
+(Hero `h=1026`, Straight answers `y=1025`), remembering the 53px status-bar
+offset. Verified in-browser: the implemented sections measure 527 / 734 tall
+and land at the same document offsets as the frames.
 
 **Known open items**
 - The mobile nav overlay has **no Figma reference** — its layout (stacked links with dividers, full-width CTA) was designed to fit the system. Replace if a real frame exists.

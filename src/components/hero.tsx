@@ -82,7 +82,7 @@ export function Hero() {
                 height={24}
               />
               <p className="flex items-center gap-1 whitespace-nowrap lg:gap-2">
-                <span className="text-body-lg text-accent">4.9</span>
+                <span className="text-body-large text-accent">4.9</span>
                 <span className="text-body text-secondary">
                   640 Google Reviews
                 </span>
