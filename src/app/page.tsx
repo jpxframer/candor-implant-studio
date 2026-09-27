@@ -1,5 +1,6 @@
 import { Hero } from "@/components/hero";
 import { HowItWorks } from "@/components/how-it-works";
+import { Pricing } from "@/components/pricing";
 import { SiteHeader } from "@/components/site-header";
 import { StraightAnswers } from "@/components/straight-answers";
 import { Testimonials } from "@/components/testimonials";
@@ -14,6 +15,7 @@ export default function Home() {
         <StraightAnswers />
         <Testimonials />
         <HowItWorks />
+        <Pricing />
       </main>
     </>
   );

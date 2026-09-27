@@ -2,7 +2,7 @@
 
 > Living handoff doc. **Update the Progress table and Decisions log every time a section lands**, so any future session can resume cold without re-deriving context.
 
-Last updated: 2026-09-27 — Section 03 "How it works" complete (4-step carousel).
+Last updated: 2026-09-27 — Section 04 "Pricing" complete (included-items accordion).
 
 ---
 
@@ -49,6 +49,7 @@ src/
     straight-answers.tsx
     testimonials.tsx
     how-it-works.tsx     # step carousel (client)
+    pricing.tsx          # included-items accordion (client)
     ui/button.tsx        # primary | secondary
     ui/before-after.tsx  # draggable comparison slider (client)
   lib/utils.ts        # cn()
@@ -57,9 +58,16 @@ public/
   images/testimonials/  {robert,linda,denise}-{before,after}.png,
                         {robert,denise}-video.png, linda-avatar.png  (all 1024²)
   images/how/  step-1..4.png  (all 1024²)
+  images/pricing/  included-1.png (1024², from Figma), aftercare.jpg (stock)
   icons/   logo-mark.svg, menu.svg, close.svg, rating-star.svg,
-           drag-handle.svg, play-circle.svg, arrow-left.svg, arrow-right.svg
+           drag-handle.svg, play-circle.svg, arrow-left.svg, arrow-right.svg,
+           chevron-down.svg
 ```
+
+**Third-party image.** `images/pricing/aftercare.jpg` is the only asset not from
+Figma or the client: Pexels photo **5335300** by **Moe Magners**, used under the
+[Pexels licence](https://www.pexels.com/license/) (free for commercial use,
+attribution not required). Everything else came from the Figma file.
 
 `close.svg` is the one asset **not** exported from Figma — the file exposes no
 close icon, so it was drawn to match `menu.svg` exactly (white, 1.5 stroke,
@@ -81,6 +89,7 @@ Everything lives in one `@theme` block. **Never hardcode a hex or a font size in
 | `ink-900` | `#151816` | display headline |
 | `stone-500` / `secondary` | `#6B6F6C` | semantic/text/secondary |
 | `stone-300` | `#DEE1DA` | video-card durations on dark |
+| `bone-100` | `#EFEEE9` | pricing accordion divider (desktop) |
 | `bone-50` / `page` / `on-primary` | `#FAF9F6` | semantic/background/page |
 | `line` | `#E4E4E0` | semantic/border/default |
 
@@ -186,6 +195,22 @@ Pills use `grid grid-cols-2 … lg:flex` — grid gives the mobile 2-then-1 layo
 - Controls: arrows, disabled at each end, plus a 40px pointer-swipe threshold on the track. `go()` takes a **delta and uses a functional `setIndex`** — taking an absolute value read from `index` meant several clicks in one tick all read the same stale index.
 - **Only step 1's copy is in the Figma frame.** Steps 2–4 ("Your treatment plan", "Surgery day", "Your final teeth") were supplied by Promise and live in the `STEPS` array.
 
+**Pricing spacing (§`pricing.tsx`)**
+
+| Gap | Mobile | Desktop |
+| --- | --- | --- |
+| Section padding | 25 top / 20 bottom | 75 top = bottom |
+| Heading block ↔ price block | 50 | 100 |
+| Price ↔ financing line, item ↔ item | 16 | 16 / 24 |
+| Accordion header ↔ body | 8 | 16 |
+| Body ↔ image | 16 | 16 |
+
+- Left column `lg:w-[526px]`, list `lg:w-[746px]`, both `shrink-0`. Open item is 454 (desktop) / 423 (mobile) tall; collapsed rows 73 / 74.
+- **The item chrome flips at the breakpoint:** mobile items are bordered, rounded cards (`border-line`); desktop items drop the outline for a single bottom rule in `bone-100`. Written as `rounded-lg border border-line … lg:rounded-none lg:border-0 lg:border-b lg:border-bone-100`.
+- One item open at a time; clicking the open one closes it (`setOpenIndex(-1)`). Panels are **conditionally rendered**, not hidden, so collapsed content is never focusable and its image is never fetched.
+
+**Where the pricing images came from.** The frame ships only item 1's photo. Rather than fill items 2–5 with stock, items 2–4 **reuse the "How it works" photography** — the two sections describe the same journey, so the same stage genuinely wants the same picture, and it keeps the warm, consistent grading. Clinical dental stock (teal scrubs, gloved hands in open mouths) was tried first and looked badly wrong beside the brand's calm, patient-facing imagery. Only *aftercare* needed something new. If you ever want items 2–4 to be distinct photos, they're one-line swaps in the `INCLUDED` array.
+
 > When a flex container **changes direction** at a breakpoint, cross-axis alignment must be scoped to that breakpoint too. Here the eyebrow has to be top-aligned beside the statement on desktop, but `items-start` on the mobile *column* would collapse the statement to its content width — so it is written `lg:items-start`, never bare `items-start`.
 
 ---
@@ -230,7 +255,8 @@ Desktop capture is straightforward; for mobile use the iframe harness described 
 | 3 | 01. Straight answers | ✅ | ✅ | `22805:284` / `22805:631` — no assets, pure type |
 | 4 | 02. Real patients (`#results`) | ✅ | ✅ | `22805:306` / `22805:652` — draggable before/after |
 | 5 | 03. How it works (`#how-it-works`) | ✅ | ✅ | `22805:387` / `22805:701` — 4-step carousel |
-| 6 | — remaining sections TBD from `22805:230` / `22805:588` — | ⬜ | ⬜ | |
+| 6 | 04. Pricing (`#pricing`) | ✅ | ✅ | `22805:411` / `22805:722` — accordion |
+| 7 | — remaining sections TBD from `22805:230` / `22805:588` — | ⬜ | ⬜ | |
 
 **Frame stacking.** Desktop frames butt directly together down the page —
 Hero is `y=0 h=1313`, Straight answers is `y=1313 h=527` — so a section's own
