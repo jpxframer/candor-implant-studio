@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
+import { cn } from "@/lib/utils";
 
 const STEPS = [
   {
@@ -29,9 +30,60 @@ const STEPS = [
 
 const SWIPE_THRESHOLD = 40;
 
-/* Figma's drop shadow on the "next" control. */
-const NEXT_SHADOW =
+/* Figma's drop shadow on the active (green) control, `22805:404`. */
+const ACTIVE_SHADOW =
   "shadow-[0px_1.674px_4.184px_0px_rgba(181,186,203,0.31),0px_17.573px_10.878px_0px_rgba(181,187,203,0.16),0px_31.798px_12.552px_0px_rgba(181,187,203,0.05),0px_50.207px_14.225px_0px_rgba(181,193,203,0.01)]";
+
+/* Each direction keeps its own Figma glyph (left is "sharp", right is
+   "round"); only the stroke colour changes with the state. */
+const ARROWS = {
+  previous: {
+    label: "Previous step",
+    active: "/icons/arrow-left-inverse.svg",
+    inactive: "/icons/arrow-left.svg",
+  },
+  next: {
+    label: "Next step",
+    active: "/icons/arrow-right.svg",
+    inactive: "/icons/arrow-right-muted.svg",
+  },
+} as const;
+
+/* A control that can move is the green `22805:404` style; one at the end of
+   the track takes the light `22805:402` style to show it can't go further. */
+function ArrowButton({
+  direction,
+  disabled,
+  onClick,
+}: {
+  direction: keyof typeof ARROWS;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  const arrow = ARROWS[direction];
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={arrow.label}
+      aria-controls="how-it-works-steps"
+      className={cn(
+        "flex items-center rounded-lg border border-solid p-2 transition-colors",
+        disabled
+          ? "cursor-not-allowed border-line bg-page"
+          : `cursor-pointer border-white/40 bg-forest-900 ${ACTIVE_SHADOW}`,
+      )}
+    >
+      <Image
+        src={disabled ? arrow.inactive : arrow.active}
+        alt=""
+        width={24}
+        height={24}
+      />
+    </button>
+  );
+}
 
 export function HowItWorks() {
   const [index, setIndex] = useState(0);
@@ -115,36 +167,16 @@ export function HowItWorks() {
             </div>
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => go(-1)}
+              <ArrowButton
+                direction="previous"
                 disabled={isFirst}
-                aria-label="Previous step"
-                aria-controls="how-it-works-steps"
-                className="flex cursor-pointer items-center rounded-lg border border-solid border-line bg-page p-2 transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <Image
-                  src="/icons/arrow-left.svg"
-                  alt=""
-                  width={24}
-                  height={24}
-                />
-              </button>
-              <button
-                type="button"
-                onClick={() => go(1)}
+                onClick={() => go(-1)}
+              />
+              <ArrowButton
+                direction="next"
                 disabled={isLast}
-                aria-label="Next step"
-                aria-controls="how-it-works-steps"
-                className={`flex cursor-pointer items-center rounded-lg border border-solid border-white/40 bg-forest-900 p-2 transition-opacity disabled:cursor-not-allowed disabled:opacity-40 ${NEXT_SHADOW}`}
-              >
-                <Image
-                  src="/icons/arrow-right.svg"
-                  alt=""
-                  width={24}
-                  height={24}
-                />
-              </button>
+                onClick={() => go(1)}
+              />
             </div>
           </div>
 

@@ -2,8 +2,8 @@
 
 > Living handoff doc. **Update the Progress table and Decisions log every time a section lands**, so any future session can resume cold without re-deriving context.
 
-Last updated: 2026-09-27 — CTAs wired to in-page anchors, sticky "Call Us" CTA
-added for mobile/tablet, and a tablet (`md`) pass over the layout.
+Last updated: 2026-09-27 — "How it works" arrows now switch between the green
+and light Figma styles by position instead of fading when disabled.
 
 ---
 
@@ -70,6 +70,7 @@ public/
   images/surgeon/  dr-elena-marsh.png (1024²)
   icons/   logo-mark.svg, menu.svg, close.svg, rating-star.svg,
            drag-handle.svg, play-circle.svg, arrow-left.svg, arrow-right.svg,
+           arrow-left-inverse.svg, arrow-right-muted.svg (recolours),
            chevron-down.svg, phone.svg
 ```
 
@@ -213,7 +214,15 @@ Pills use `grid grid-cols-2 … lg:flex` — grid gives the mobile 2-then-1 layo
 
 - Left column is `lg:w-[526px] lg:shrink-0`; the heading alone is capped at `lg:w-[384px]` so it wraps to two lines as in the frame. The track is `lg:flex-1` with `overflow-hidden`, giving 746px at 1440 — exactly the frame's clip, so slide 2 peeks in by 274px.
 - Slides are `w-full` (mobile) / `lg:w-[448px]`, aspect `1/1` → `lg:448/630`. Step distance is **measured at runtime** (slide width + computed `column-gap`) via a `ResizeObserver`, because it differs per breakpoint: 366 mobile, 472 desktop.
-- Controls: arrows, disabled at each end, plus a 40px pointer-swipe threshold on the track. `go()` takes a **delta and uses a functional `setIndex`** — taking an absolute value read from `index` meant several clicks in one tick all read the same stale index.
+- Controls: arrows plus a 40px pointer-swipe threshold on the track. **Arrow
+  state is expressed by style, not opacity:** a button that can move is the
+  green `22805:404` style (forest-900, white/40 border, shadow, light glyph);
+  one at the end of the track is disabled and takes the light `22805:402` style
+  (page fill, `border-line`, stone-500 glyph). So 01/04 is light ← / green →,
+  02–03 are both green, 04/04 is green ← / light →. Each direction keeps its own
+  Figma glyph (left "sharp", right "round"); `arrow-left-inverse.svg` and
+  `arrow-right-muted.svg` are stroke-only recolours of the exported pair, since
+  the file only exports each glyph in one colour. `go()` takes a **delta and uses a functional `setIndex`** — taking an absolute value read from `index` meant several clicks in one tick all read the same stale index.
 - **Only step 1's copy is in the Figma frame.** Steps 2–4 ("Your treatment plan", "Surgery day", "Your final teeth") were supplied by Promise and live in the `STEPS` array.
 
 **Pricing spacing (§`pricing.tsx`)**
