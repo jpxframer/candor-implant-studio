@@ -64,6 +64,14 @@
   --text-title-lg--line-height: 28px;
   --text-title-lg--letter-spacing: -0.3px;
 
+  /* Numeral XL — Manrope Regular (the 01/04 step counter) */
+  --text-numeral: 64px;
+  --text-numeral--line-height: 64px;
+  --text-numeral--letter-spacing: -2.56px;
+  --text-numeral-lg: 120px;
+  --text-numeral-lg--line-height: 120px;
+  --text-numeral-lg--letter-spacing: -6px;
+
   /* Heading — Manrope Regular */
   --text-heading: 34px;
   --text-heading--line-height: 40px;
