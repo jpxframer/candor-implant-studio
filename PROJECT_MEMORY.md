@@ -10,6 +10,8 @@ Last updated: 2026-09-27 — Hero (desktop + mobile) complete.
 
 A Next.js implementation of the Candor Implant Studio homepage, built **section by section** from Figma.
 
+**Repo:** [jpxframer/candor-implant-studio](https://github.com/jpxframer/candor-implant-studio) (private) — `origin/main`.
+
 **Figma file:** `zEHncAe8dPZs05KrI5fCVR`
 [Teraleads Assessment — Candor Homepage (Promise James Personal Copy)](https://www.figma.com/design/zEHncAe8dPZs05KrI5fCVR/Teraleads-Assessment--Candor-Homepage--Promise-James-Personal-COpy-)
 
