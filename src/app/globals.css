@@ -139,8 +139,8 @@
    transform on <header> would make it the containing block for the
    `fixed` mobile nav overlay inside it and break that overlay.
 
-   Always applied via `motion-safe:`, so reduced-motion users get the page
-   fully rendered with no movement. */
+   Deliberately NOT gated behind `motion-safe:` — it plays for everyone,
+   including devices set to reduced motion (see PROJECT_MEMORY.md). */
 @keyframes rise {
   from {
     opacity: 0;

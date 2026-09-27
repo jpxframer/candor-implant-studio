@@ -42,21 +42,21 @@ export function Hero() {
           {/* Headline + subhead */}
           <div className="flex w-full max-w-[1010px] flex-col items-center text-center">
             <h1 className="flex w-full flex-col items-center gap-4 font-normal">
-              <span className="w-full text-display text-ink-900 motion-safe:animate-rise lg:text-display-lg">
+              <span className="w-full text-display text-ink-900 animate-rise lg:text-display-lg">
                 Smile again.
               </span>
-              <span className="w-full font-serif text-display-italic text-forest-800 italic [--rise-delay:100ms] motion-safe:animate-rise lg:text-display-italic-lg">
+              <span className="w-full font-serif text-display-italic text-forest-800 italic [--rise-delay:100ms] animate-rise lg:text-display-italic-lg">
                 For good.
               </span>
             </h1>
-            <p className="mt-4 w-full text-body-lg text-secondary [--rise-delay:200ms] motion-safe:animate-rise lg:mt-6">
+            <p className="mt-4 w-full text-body-lg text-secondary [--rise-delay:200ms] animate-rise lg:mt-6">
               Full-arch dental implants in Scottsdale. One surgeon, one written
               price, and no pressure to commit.
             </p>
           </div>
 
           {/* Calls to action */}
-          <div className="mt-6 flex w-full flex-col gap-2 [--rise-delay:300ms] motion-safe:animate-rise md:w-auto md:flex-row md:gap-4">
+          <div className="mt-6 flex w-full flex-col gap-2 [--rise-delay:300ms] animate-rise md:w-auto md:flex-row md:gap-4">
             <Button
               variant="primary"
               href="#candidate"
@@ -74,7 +74,7 @@ export function Hero() {
           </div>
 
           {/* Social proof */}
-          <div className="mt-6 flex flex-col items-center gap-2 [--rise-delay:400ms] motion-safe:animate-rise lg:mt-[50px] lg:flex-row">
+          <div className="mt-6 flex flex-col items-center gap-2 [--rise-delay:400ms] animate-rise lg:mt-[50px] lg:flex-row">
             <div className="flex items-center">
               {AVATARS.map((src, index) => (
                 <Image
@@ -109,7 +109,7 @@ export function Hero() {
 
         {/* Hero image card — travels further than the copy, since it is the
             heaviest element, and its pills rise out of it once it lands. */}
-        <div className="relative mt-6 aspect-[350/309] w-full overflow-hidden rounded-lg border border-solid border-white/40 [--rise-delay:500ms] [--rise-distance:48px] motion-safe:animate-rise lg:mt-[50px] lg:aspect-[1296/620]">
+        <div className="relative mt-6 aspect-[350/309] w-full overflow-hidden rounded-lg border border-solid border-white/40 [--rise-delay:500ms] [--rise-distance:48px] animate-rise lg:mt-[50px] lg:aspect-[1296/620]">
           <Image
             src="/images/hero.png"
             alt="Patient smiling at home after full-arch implant treatment"
@@ -132,7 +132,7 @@ export function Hero() {
               <Pill
                 key={label}
                 className={cn(
-                  "[--rise-distance:16px] motion-safe:animate-rise",
+                  "[--rise-distance:16px] animate-rise",
                   PILL_DELAYS[index],
                   index === PILLS.length - 1 && "justify-self-start",
                 )}

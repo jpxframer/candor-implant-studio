@@ -189,8 +189,12 @@ play from the server-rendered HTML with no JS or hydration wait.
   `<header>` would make it the containing block for the `fixed` mobile nav
   overlay inside it. Verified: after load the header's transform is `none`
   and the overlay still sits at y=75 filling the viewport.
-- Every use goes through `motion-safe:`, so reduced-motion users get the
-  finished page with no movement.
+- **It plays on every device, including ones set to reduced motion** —
+  Promise's call on 2026-09-27. It was first gated behind `motion-safe:`, but
+  many devices report reduced motion without the owner knowing (Windows
+  "Animation effects" off, iOS Reduce Motion, Android battery saver), so the
+  animation simply didn't appear for a lot of visitors. Don't re-add
+  `motion-safe:`. (Smooth anchor scrolling is still reduced-motion gated.)
 
 Pills use `grid grid-cols-2 … lg:flex` — grid gives the mobile 2-then-1 layout with the third pill hugging via `justify-self-start`, and `lg:flex` flattens it to a single row.
 
