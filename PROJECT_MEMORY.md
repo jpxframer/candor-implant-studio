@@ -449,6 +449,10 @@ and land at the same document offsets as the frames.
 - The two video-card play buttons are still inert — there is no video source in
   the design.
 - The quiz form has **no backend**: submitting just swaps to the confirmation state. Nothing is sent or stored.
+- **The header logo scrolls back to the hero** (`#hero`, `tabIndex={-1}`,
+  header scroll margin, so it lands at scrollY 0 with focus in the hero; it
+  also closes the mobile menu). It was a `next/link` to `/`, which is a no-op
+  on the page you're already on. Now a plain `<a>` per gotcha #13.
 - Nav links point at `#results` / `#pricing` / `#surgeon` / `#faq` — **all four now resolve**. Sections with an id carry `scroll-mt-header lg:scroll-mt-header-lg` so anchor jumps clear the fixed header.
 
 ---

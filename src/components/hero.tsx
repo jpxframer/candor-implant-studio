@@ -36,7 +36,15 @@ function Pill({ children, className }: { children: string; className?: string })
 
 export function Hero() {
   return (
-    <section className="w-full bg-page">
+    /* The header logo links here. tabIndex={-1} lets the jump land keyboard
+       focus in the hero (a plain <section> can't take focus); like the quiz,
+       it stays out of the tab order and draws no ring. The scroll margin
+       clears the fixed header, so the jump lands back at the very top. */
+    <section
+      id="hero"
+      tabIndex={-1}
+      className="w-full scroll-mt-header bg-page outline-none lg:scroll-mt-header-lg"
+    >
       <div className="mx-auto w-full max-w-[1440px] px-5 pt-12 pb-14 lg:px-[72px] lg:pt-[72px] lg:pb-12">
         <div className="flex flex-col items-center">
           {/* Headline + subhead */}

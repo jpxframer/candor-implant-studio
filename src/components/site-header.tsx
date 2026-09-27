@@ -48,8 +48,12 @@ export function SiteHeader() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-page animate-drop">
       <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-5 py-4 lg:px-[72px] lg:py-[18px]">
-        <Link
-          href="/"
+        {/* Back to the hero. A plain <a>, not next/link: a Link to "/" is a
+            no-op on the page you're already on, and a Link to a #fragment
+            skips the browser's focus handling (gotcha #13). */}
+        <a
+          href="#hero"
+          aria-label="Candor Implant Studio — back to top"
           className="flex w-[125px] items-center gap-[3px]"
           onClick={() => setIsMenuOpen(false)}
         >
@@ -72,7 +76,7 @@ export function SiteHeader() {
               &nbsp;Implant Studio
             </span>
           </span>
-        </Link>
+        </a>
 
         <nav className="hidden items-center gap-6 lg:flex">
           {NAV_LINKS.map(({ label, href }) => (
