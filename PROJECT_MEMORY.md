@@ -1,0 +1,156 @@
+# Candor Implant Studio — Project Memory
+
+> Living handoff doc. **Update the Progress table and Decisions log every time a section lands**, so any future session can resume cold without re-deriving context.
+
+Last updated: 2026-09-27 — Hero (desktop + mobile) complete.
+
+---
+
+## 1. What this is
+
+A Next.js implementation of the Candor Implant Studio homepage, built **section by section** from Figma.
+
+**Figma file:** `zEHncAe8dPZs05KrI5fCVR`
+[Teraleads Assessment — Candor Homepage (Promise James Personal Copy)](https://www.figma.com/design/zEHncAe8dPZs05KrI5fCVR/Teraleads-Assessment--Candor-Homepage--Promise-James-Personal-COpy-)
+
+| Frame | Node ID | Size |
+| --- | --- | --- |
+| Desktop page | `22805:230` | 1440 wide |
+| Mobile page | `22805:588` | 390 wide |
+| Hero (desktop) | `22805:231` | 1440 × 1313 |
+| Hero (mobile) | `22805:589` | 390 × 1026 |
+
+Pull a node with the Figma MCP: `get_design_context` with the file key + node ID. **Load the `figma-design-to-code` guidance first** (`skill://figma/figma-design-to-code/SKILL.md` via the MCP resource) — the tool requires it.
+
+---
+
+## 2. Stack
+
+| Thing | Choice |
+| --- | --- |
+| Framework | Next.js 16.3.6, App Router, Turbopack |
+| React | 19.2.8 |
+| Language | TypeScript, `@/*` → `src/*` |
+| Styling | Tailwind v4 (CSS-first `@theme`, no `tailwind.config`) |
+| Fonts | `next/font/google` — Manrope (400/500/600), Instrument Serif (400 italic) |
+| Class helper | local `cn()` in `src/lib/utils.ts` (no clsx dependency) |
+
+```
+src/
+  app/
+    layout.tsx        # fonts + metadata
+    globals.css       # ALL design tokens live here
+    page.tsx          # section composition
+  components/
+    site-header.tsx
+    hero.tsx
+    ui/button.tsx     # primary | secondary
+  lib/utils.ts        # cn()
+public/
+  images/  hero.png (1024²), avatar-1..3.png
+  icons/   logo-mark.svg, menu.svg, rating-star.svg
+```
+
+---
+
+## 3. Design tokens — `src/app/globals.css`
+
+Everything lives in one `@theme` block. **Never hardcode a hex or a font size in a component** — add the token here instead.
+
+**Colors**
+
+| Token | Hex | Figma name |
+| --- | --- | --- |
+| `forest-900` | `#16291F` | primitives/forest-900 (button fill) |
+| `forest-800` / `accent` | `#1F3A2E` | semantic/text/accent |
+| `forest-700` | `#2A4A3B` | "Implant Studio" wordmark |
+| `ink-900` | `#151816` | display headline |
+| `stone-500` / `secondary` | `#6B6F6C` | semantic/text/secondary |
+| `bone-50` / `page` / `on-primary` | `#FAF9F6` | semantic/background/page |
+| `line` | `#E4E4E0` | semantic/border/default |
+
+**Type scale** — bare name = Mobile, `-lg` suffix = Desktop. Applied as `text-display lg:text-display-lg`.
+
+| Token | Size / line-height / tracking |
+| --- | --- |
+| `display` → `display-lg` | 48/52/−1.68px → 96/100/−4.32px |
+| `display-italic` → `-lg` | 53/52/−0.53px → 106/100/−1.06px |
+| `title` → `title-lg` | 18/26/−0.18px → 20/28/−0.3px |
+| `body` / `body-lg` | 18/29 · 20/32 |
+| `button` / `caption` | 16/20 · 14/20 |
+
+> **Figma letter-spacing is a percentage of font size**, not px. Figma shows `-4.5` for Desktop/Display; that means −4.5% of 96px = **−4.32px**. Always resolve the percentage before putting it in a token.
+
+---
+
+## 4. Layout system
+
+- Page container: `mx-auto w-full max-w-[1440px] px-5 lg:px-[72px]` (mobile gutter 20, desktop 72 — straight from the frames).
+- Breakpoint: **`lg` (1024px)** is the only one used. Below it = mobile frame, at/above = desktop frame.
+- Vertical rhythm uses `mt-*` rather than parent `gap-*`, because the gaps differ per breakpoint (e.g. rating sits 24px below buttons on mobile but 50px on desktop).
+
+**Hero spacing (measured from the frames)**
+
+| Gap | Mobile | Desktop |
+| --- | --- | --- |
+| Section padding top | 48 | 72 |
+| Headline ↔ subhead | 16 | 24 |
+| Subhead ↔ buttons | 24 | 24 |
+| Buttons ↔ rating | 24 | 50 |
+| Rating ↔ image card | 24 | 50 |
+| Section padding bottom | 56 | 48 |
+
+**Hero image card.** Aspect ratio `350/309` → `lg:1296/620`. The source is a square 1024×1024 PNG and each breakpoint crops it differently, so the `<img>` is absolutely positioned with the exact Figma percentages rather than a plain `object-cover`:
+
+```
+top-[-54.88%] left-[-55.61%] h-[230.95%] w-[201.26%]   /* mobile: ~2× zoom onto the face */
+lg:top-[-42.64%] lg:left-0 lg:h-[209.03%] lg:w-full    /* desktop: wider room shot */
+```
+
+Pills use `grid grid-cols-2 … lg:flex` — grid gives the mobile 2-then-1 layout with the third pill hugging via `justify-self-start`, and `lg:flex` flattens it to a single row.
+
+---
+
+## 5. Gotchas already hit (don't re-litigate)
+
+1. **Tailwind display conflicts.** `Button` sets `inline-flex` in its own base classes. Passing `className="hidden lg:inline-flex"` does **not** hide it — Tailwind sorts `inline-flex` after `hidden` in the output CSS, so the base wins regardless of attribute order. Toggle visibility on a **wrapper element** instead. See `site-header.tsx`.
+2. **Headless Chrome minimum window width (Windows).** `--window-size=390` does *not* give a 390px viewport; Chrome enforces a wider minimum and the screenshot captures only the left 390px, which *looks* exactly like a horizontal-overflow bug. To screenshot mobile truthfully, render the page in a fixed 390px `<iframe>` and capture that. Always confirm real overflow with `documentElement.scrollWidth` before "fixing" layout.
+3. **`next start` snapshots `public/` at build time.** Files added to `public/` after a build 404 until you rebuild. Use `next dev` for throwaway/debug static files.
+4. **Reserved paths.** A file at `public/__something.html` collides with Next's `_`-prefixed internal routes and 404s. Don't prefix with underscores.
+5. **The iOS status bar in the mobile frame is device chrome, not UI.** `22805:590` (time / signal / battery, 53px tall) is deliberately **not** implemented. All mobile Y-offsets in Figma are therefore 53px larger than the real page.
+6. **Bare `tsc --noEmit` fails on `LayoutProps`.** That type is generated by `next build` into `.next/types`. Trust `npm run build`, which runs its own typecheck.
+
+---
+
+## 6. Verifying a section
+
+```bash
+npm run build                      # authoritative typecheck + build
+npm run dev -- -p 3113             # then screenshot
+```
+
+Desktop capture is straightforward; for mobile use the iframe harness described in gotcha #2. Compare against the `get_design_context` screenshot for the node — that render is the visual target.
+
+---
+
+## 7. Progress
+
+| # | Section | Desktop | Mobile | Notes |
+| --- | --- | --- | --- | --- |
+| 1 | Header / nav | ✅ | ✅ | Mobile hamburger is **not wired to a menu yet** — button only |
+| 2 | Hero | ✅ | ✅ | |
+| 3 | — remaining sections TBD from `22805:230` / `22805:588` — | ⬜ | ⬜ | |
+
+**Known open items**
+- Mobile nav drawer behind the hamburger (no design pulled for it yet — check the Figma file for an open-menu frame).
+- All CTAs are inert `<button>`s; no links/anchors wired.
+- Nav links point at `#results` / `#pricing` / `#surgeon` / `#faq`; those IDs don't exist until those sections are built.
+
+---
+
+## 8. Working agreements
+
+- **Git history is Promise's alone.** Commits carry **no `Co-Authored-By` trailer** and no AI attribution in commit bodies or PR descriptions. Do not add one.
+- Build **section by section**; don't run ahead to unrequested sections.
+- Reuse `Button`, the tokens, and the container pattern before writing new markup or raw hex values.
+- Assets: download from Figma into `public/`, never leave a `figma.com/api/mcp/asset/...` URL in code (they expire in 7 days).
