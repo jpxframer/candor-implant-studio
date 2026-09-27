@@ -46,7 +46,7 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-page">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-page motion-safe:animate-drop">
       <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-5 py-4 lg:px-[72px] lg:py-[18px]">
         <Link
           href="/"

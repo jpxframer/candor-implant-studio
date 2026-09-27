@@ -2,8 +2,9 @@
 
 > Living handoff doc. **Update the Progress table and Decisions log every time a section lands**, so any future session can resume cold without re-deriving context.
 
-Last updated: 2026-09-27 — "How it works" arrows now switch between the green
-and light Figma styles by position instead of fading when disabled.
+Last updated: 2026-09-27 — hero load-in animation (content rises in a cascade,
+header drops in), and the "How it works" arrows switch between the green and
+light Figma styles by position.
 
 ---
 
@@ -174,6 +175,23 @@ top-[-54.88%] left-[-55.61%] h-[230.95%] w-[201.26%]   /* mobile: ~2× zoom onto
 lg:top-[-42.64%] lg:left-0 lg:h-[209.03%] lg:w-full    /* desktop: wider room shot */
 ```
 
+**Hero load-in animation.** On load the header drops in (`animate-drop`, 700ms)
+while the hero content rises into place (`animate-rise`, 900ms, fade + 24px
+lift) in a top-to-bottom cascade, 100ms apart: headline line 1 → line 2 →
+subhead → CTA row → social proof → image card (500ms, 48px lift) → the three
+pills (800 / 880 / 960ms, 16px lift). Both are `@utility` classes in
+`globals.css` with `--ease-smooth` (ease-out-quint), and are CSS-only, so they
+play from the server-rendered HTML with no JS or hydration wait.
+- Stagger with the `--rise-delay` / `--rise-distance` variables, **not**
+  `[animation-delay:…]`: a longhand utility can lose a source-order fight
+  with the `animation` shorthand (same trap as gotchas #1 and #12).
+- Fill mode is **`backwards`, never `both`**. A lasting `transform` on
+  `<header>` would make it the containing block for the `fixed` mobile nav
+  overlay inside it. Verified: after load the header's transform is `none`
+  and the overlay still sits at y=75 filling the viewport.
+- Every use goes through `motion-safe:`, so reduced-motion users get the
+  finished page with no movement.
+
 Pills use `grid grid-cols-2 … lg:flex` — grid gives the mobile 2-then-1 layout with the third pill hugging via `justify-self-start`, and `lg:flex` flattens it to a single row.
 
 **Straight answers spacing (§`straight-answers.tsx`)**
@@ -216,7 +234,8 @@ Pills use `grid grid-cols-2 … lg:flex` — grid gives the mobile 2-then-1 layo
 - Slides are `w-full` (mobile) / `lg:w-[448px]`, aspect `1/1` → `lg:448/630`. Step distance is **measured at runtime** (slide width + computed `column-gap`) via a `ResizeObserver`, because it differs per breakpoint: 366 mobile, 472 desktop.
 - Controls: arrows plus a 40px pointer-swipe threshold on the track. **Arrow
   state is expressed by style, not opacity:** a button that can move is the
-  green `22805:404` style (forest-900, white/40 border, shadow, light glyph);
+  green `22805:404` style (forest-900, white/40 border, light glyph — its drop
+  shadow was removed in Figma on 2026-09-27);
   one at the end of the track is disabled and takes the light `22805:402` style
   (page fill, `border-line`, stone-500 glyph). So 01/04 is light ← / green →,
   02–03 are both green, 04/04 is green ← / light →. Each direction keeps its own

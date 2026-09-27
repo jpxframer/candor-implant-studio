@@ -123,6 +123,44 @@
   --text-caption: 14px;
   --text-caption--line-height: 20px;
   --text-tag: 12px;
+
+  /* ── Motion ───────────────────────────────────────────────── */
+  /* Fast start, long soft landing (ease-out-quint). */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Load-in animations ───────────────────────────────────────────
+   `rise` lifts hero content into place; `drop` lowers the header in.
+   Stagger with `[--rise-delay:120ms]` on the element — a variable, so it
+   can't lose a source-order fight with the `animation` shorthand.
+
+   Fill mode is `backwards`, never `both`: an element holds its start
+   frame during the delay, then keeps NO transform once finished. A lasting
+   transform on <header> would make it the containing block for the
+   `fixed` mobile nav overlay inside it and break that overlay.
+
+   Always applied via `motion-safe:`, so reduced-motion users get the page
+   fully rendered with no movement. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise-distance, 24px));
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+@utility animate-rise {
+  animation: rise 900ms var(--ease-smooth) var(--rise-delay, 0ms) backwards;
+}
+
+@utility animate-drop {
+  animation: drop 700ms var(--ease-smooth) backwards;
 }
 
 /* The in-page CTAs and nav links glide to their section instead of jumping.

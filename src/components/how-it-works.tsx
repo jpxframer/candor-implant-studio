@@ -30,10 +30,6 @@ const STEPS = [
 
 const SWIPE_THRESHOLD = 40;
 
-/* Figma's drop shadow on the active (green) control, `22805:404`. */
-const ACTIVE_SHADOW =
-  "shadow-[0px_1.674px_4.184px_0px_rgba(181,186,203,0.31),0px_17.573px_10.878px_0px_rgba(181,187,203,0.16),0px_31.798px_12.552px_0px_rgba(181,187,203,0.05),0px_50.207px_14.225px_0px_rgba(181,193,203,0.01)]";
-
 /* Each direction keeps its own Figma glyph (left is "sharp", right is
    "round"); only the stroke colour changes with the state. */
 const ARROWS = {
@@ -72,7 +68,7 @@ function ArrowButton({
         "flex items-center rounded-lg border border-solid p-2 transition-colors",
         disabled
           ? "cursor-not-allowed border-line bg-page"
-          : `cursor-pointer border-white/40 bg-forest-900 ${ACTIVE_SHADOW}`,
+          : "cursor-pointer border-white/40 bg-forest-900",
       )}
     >
       <Image
