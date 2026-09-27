@@ -5,34 +5,34 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-type Option = { title: string; caption?: string };
+type Option = { title: string; caption: string };
 
 const QUESTIONS: { prompt: string; options: Option[] }[] = [
   {
     prompt: "Which sounds like you?",
     options: [
-      { title: "I wear dentures", caption: "full or partial" },
-      { title: "My teeth are failing", caption: "loose, broken, or painful" },
-      { title: "I'm missing several teeth", caption: "upper, lower, or both" },
-      { title: "I've been told I need implants", caption: "by another dentist" },
+      { title: "I wear dentures", caption: "Full or partial" },
+      { title: "My teeth are failing", caption: "Loose, broken, or painful" },
+      { title: "I'm missing several teeth", caption: "Upper, lower, or both" },
+      { title: "I've been told I need implants", caption: "By another dentist" },
     ],
   },
   {
     prompt: "How long has this been going on?",
     options: [
-      { title: "Under a year" },
-      { title: "One to five years" },
-      { title: "Over five years" },
-      { title: "I'm not sure" },
+      { title: "Under a year", caption: "It's fairly recent" },
+      { title: "One to five years", caption: "I've been putting it off" },
+      { title: "Over five years", caption: "It's been a long time" },
+      { title: "I'm not sure", caption: "That's fine" },
     ],
   },
   {
     prompt: "What matters most to you?",
     options: [
-      { title: "Eating properly again" },
-      { title: "How my smile looks" },
-      { title: "Knowing the cost" },
-      { title: "Getting it done fast" },
+      { title: "Eating properly again", caption: "Steak, apples, corn" },
+      { title: "How my smile looks", caption: "In photos and in person" },
+      { title: "Knowing the cost", caption: "And paying over time" },
+      { title: "Getting it done fast", caption: "Fewer visits" },
     ],
   },
 ];
@@ -184,11 +184,9 @@ export function CandidateQuiz() {
                       >
                         {title}
                       </span>
-                      {caption && (
-                        <span className="text-label font-medium text-secondary lg:text-label-lg">
-                          {caption}
-                        </span>
-                      )}
+                      <span className="text-label font-medium text-secondary lg:text-label-lg">
+                        {caption}
+                      </span>
                     </label>
                   );
                 })}
@@ -240,9 +238,9 @@ export function CandidateQuiz() {
                       event.preventDefault();
                       setIsSubmitted(true);
                     }}
-                    className="flex flex-col gap-4 lg:max-w-[746px] lg:gap-6"
+                    className="flex flex-col gap-4 lg:gap-6"
                   >
-                    <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+                    <div className="grid gap-4 lg:grid-cols-[1fr_1fr_auto] lg:gap-6">
                       <Field
                         id={`${fieldPrefix}-name`}
                         label="Your name"
@@ -258,13 +256,24 @@ export function CandidateQuiz() {
                         onChange={setPhone}
                         autoComplete="tel"
                       />
+                      {/* The spacer mirrors a field's label + gap, so on desktop
+                          the button's box lines up with the inputs rather than
+                          with their labels; flex-1 then matches their height. */}
+                      <div className="flex flex-col gap-2">
+                        <span
+                          aria-hidden
+                          className="hidden lg:block lg:text-label-lg"
+                        >
+                          &nbsp;
+                        </span>
+                        <Button
+                          type="submit"
+                          className="w-full px-5 py-3 lg:flex-1"
+                        >
+                          Book my free scan
+                        </Button>
+                      </div>
                     </div>
-                    <Button
-                      type="submit"
-                      className="w-full px-5 py-3 lg:w-fit"
-                    >
-                      Book my free scan
-                    </Button>
                     <p className="text-label font-medium text-secondary lg:text-label-lg">
                       We&rsquo;ll only use your number to arrange your
                       consultation.
