@@ -23,7 +23,10 @@ const STATS = [
 
 export function StraightAnswers() {
   return (
-    <section id="straight-answers" className="w-full bg-page">
+    <section
+      id="straight-answers"
+      className="w-full scroll-mt-header bg-page lg:scroll-mt-header-lg"
+    >
       <div className="mx-auto w-full max-w-[1440px] px-5 py-[25px] lg:px-[72px] lg:py-[75px]">
         {/* items-start only at lg: in the mobile column it would collapse the
             statement to its content width instead of filling the container. */}

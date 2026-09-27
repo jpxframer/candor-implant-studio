@@ -1,6 +1,7 @@
 import { Hero } from "@/components/hero";
 import { SiteHeader } from "@/components/site-header";
 import { StraightAnswers } from "@/components/straight-answers";
+import { Testimonials } from "@/components/testimonials";
 
 export default function Home() {
   return (
@@ -10,6 +11,7 @@ export default function Home() {
       <main className="flex-1 pt-header lg:pt-header-lg">
         <Hero />
         <StraightAnswers />
+        <Testimonials />
       </main>
     </>
   );

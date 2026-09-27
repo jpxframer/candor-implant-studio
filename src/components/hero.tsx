@@ -41,7 +41,7 @@ export function Hero() {
                 For good.
               </span>
             </h1>
-            <p className="mt-4 w-full text-body text-secondary lg:mt-6">
+            <p className="mt-4 w-full text-body-lg text-secondary lg:mt-6">
               Full-arch dental implants in Scottsdale. One surgeon, one written
               price, and no pressure to commit.
             </p>
@@ -82,8 +82,8 @@ export function Hero() {
                 height={24}
               />
               <p className="flex items-center gap-1 whitespace-nowrap lg:gap-2">
-                <span className="text-body-large text-accent">4.9</span>
-                <span className="text-body text-secondary">
+                <span className="text-lead text-accent">4.9</span>
+                <span className="text-body-lg text-secondary">
                   640 Google Reviews
                 </span>
               </p>

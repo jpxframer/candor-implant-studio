@@ -2,7 +2,7 @@
 
 > Living handoff doc. **Update the Progress table and Decisions log every time a section lands**, so any future session can resume cold without re-deriving context.
 
-Last updated: 2026-09-27 — Section 01 "Straight answers" complete (desktop + mobile).
+Last updated: 2026-09-27 — Section 02 "Real patients" complete, with draggable before/after.
 
 ---
 
@@ -34,7 +34,7 @@ Pull a node with the Figma MCP: `get_design_context` with the file key + node ID
 | React | 19.2.8 |
 | Language | TypeScript, `@/*` → `src/*` |
 | Styling | Tailwind v4 (CSS-first `@theme`, no `tailwind.config`) |
-| Fonts | `next/font/google` — Manrope (400/500/600), Instrument Serif (400 italic) |
+| Fonts | `next/font/google` — Manrope (400/500/600), Instrument Serif (400 italic), Inter (600, `font-tag`, Before/After chips only) |
 | Class helper | local `cn()` in `src/lib/utils.ts` (no clsx dependency) |
 
 ```
@@ -47,11 +47,16 @@ src/
     site-header.tsx
     hero.tsx
     straight-answers.tsx
-    ui/button.tsx     # primary | secondary
+    testimonials.tsx
+    ui/button.tsx        # primary | secondary
+    ui/before-after.tsx  # draggable comparison slider (client)
   lib/utils.ts        # cn()
 public/
   images/  hero.png (1024²), avatar-1..3.png
-  icons/   logo-mark.svg, menu.svg, close.svg, rating-star.svg
+  images/testimonials/  {robert,linda,denise}-{before,after}.png,
+                        {robert,denise}-video.png, linda-avatar.png  (all 1024²)
+  icons/   logo-mark.svg, menu.svg, close.svg, rating-star.svg,
+           drag-handle.svg, play-circle.svg
 ```
 
 `close.svg` is the one asset **not** exported from Figma — the file exposes no
@@ -73,6 +78,7 @@ Everything lives in one `@theme` block. **Never hardcode a hex or a font size in
 | `forest-700` | `#2A4A3B` | "Implant Studio" wordmark |
 | `ink-900` | `#151816` | display headline |
 | `stone-500` / `secondary` | `#6B6F6C` | semantic/text/secondary |
+| `stone-300` | `#DEE1DA` | video-card durations on dark |
 | `bone-50` / `page` / `on-primary` | `#FAF9F6` | semantic/background/page |
 | `line` | `#E4E4E0` | semantic/border/default |
 
@@ -82,14 +88,19 @@ Everything lives in one `@theme` block. **Never hardcode a hex or a font size in
 | --- | --- |
 | `display` → `display-lg` | 48/52/−1.68px → 96/100/−4.32px |
 | `display-italic` → `-lg` | 53/52/−0.53px → 106/100/−1.06px |
+| `heading` → `heading-lg` | 34/40/−0.85px → 56/60/−1.96px |
 | `statement` → `statement-lg` | 26/34/−0.39px → 40/52/−1px |
+| `signature` → `signature-lg` | 26/26/−0.26px → 40/40/−0.4px (Instrument Serif italic) |
 | `title` → `title-lg` | 18/26/−0.18px → 20/28/−0.3px |
+| `body` → `body-lg` | 17/27 → 18/29 |
 | `body-sm` → `body-sm-lg` | 15/24 → 16/26 |
-| `body` | 18/29 — standalone, both breakpoints |
-| `body-large` | 20/32 — standalone, both breakpoints |
-| `button` / `caption` | 16/20 · 14/20 — standalone |
+| `label` → `label-lg` | 13/18 → 14/20 |
+| `lead` | 20/32 — Figma "Body Large", standalone |
+| `button` / `caption` / `tag` | 16/20 · 14/20 · 12 — standalone |
 
-> **Naming rule:** `-lg` *always* means "the Desktop half of a breakpoint pair", used as `text-foo lg:text-foo-lg`. Styles that aren't breakpoint pairs get their full name — which is why Figma's "Body Large" is **`body-large`**, not `body-lg`. Without that, `body-lg` (a style) and `body-sm-lg` (a breakpoint variant) would mean two different things with the same suffix.
+> **Careful:** the hero paragraph and "640 Google Reviews" use `text-body-lg` (18/29) at *both* breakpoints — the hero's mobile frame specifies Desktop/Body, not Mobile/Body. Don't "fix" that to `text-body`.
+
+> **Naming rule:** `-lg` *always* means "the Desktop half of a breakpoint pair", used as `text-foo lg:text-foo-lg` — no exceptions. A style that isn't half of a pair gets a name that can't be mistaken for one, which is why Figma's "Body Large" is **`lead`**. Naming it `body-lg` would have collided with the Desktop/Body token, and `body-large` sat too close to both.
 
 > **Figma letter-spacing is a percentage of font size**, not px. Figma shows `-4.5` for Desktop/Display; that means −4.5% of 96px = **−4.32px**. Always resolve the percentage before putting it in a token.
 
@@ -141,6 +152,21 @@ Pills use `grid grid-cols-2 … lg:flex` — grid gives the mobile 2-then-1 layo
 | Between stat cards | 16 | 24 |
 | Card padding | 16 | 16 |
 
+**Testimonials spacing (§`testimonials.tsx`)**
+
+| Gap | Mobile | Desktop |
+| --- | --- | --- |
+| Section padding (top = bottom) | 25 | 75 |
+| Eyebrow ↔ heading | 24 | 24 |
+| Heading ↔ intro copy | 16 (stacked) | 43 (side by side) |
+| Heading block ↔ comparisons | 34 | 50 |
+| Comparisons ↔ video row | 24 | 50 |
+| Comparison image ↔ caption | 8 | 16 |
+
+- **Mobile shows only the first comparison** (Robert). That is what the mobile frame contains; the other two carry `hidden lg:block`. Flip by deleting that class.
+- Both rows are **CSS Grid**, so the video cards land on the same 416px columns as the comparisons above — see gotcha #9 for why flex was wrong here.
+- The comparison images are drawn at 416px inside the 350px mobile box, i.e. a 1.1886× crop. `before-after.tsx` reproduces it with `scale-[1.1886] lg:scale-100`, which means the crop **snaps** at the `lg` breakpoint. If that jump is unwanted, delete `MOBILE_ZOOM` and the images become a plain `object-cover` at every width.
+
 > When a flex container **changes direction** at a breakpoint, cross-axis alignment must be scoped to that breakpoint too. Here the eyebrow has to be top-aligned beside the statement on desktop, but `items-start` on the mobile *column* would collapse the statement to its content width — so it is written `lg:items-start`, never bare `items-start`.
 
 ---
@@ -154,7 +180,8 @@ Pills use `grid grid-cols-2 … lg:flex` — grid gives the mobile 2-then-1 layo
 5. **The iOS status bar in the mobile frame is device chrome, not UI.** `22805:590` (time / signal / battery, 53px tall) is deliberately **not** implemented. All mobile Y-offsets in Figma are therefore 53px larger than the real page.
 6. **Bare `tsc --noEmit` fails on `LayoutProps`.** That type is generated by `next build` into `.next/types`. Trust `npm run build`, which runs its own typecheck.
 7. **The leading space in "Implant Studio" is intentional — do not remove it.** It optically aligns "Implant" with the "C" of CANDOR in the wordmark. It must be a **non-breaking space** (`&nbsp;`), because a plain leading space is collapsed away by the browser — meaning Figma's own exported code does *not* reproduce it. Confirmed correct by Promise.
-8. **Killing a dev server kills the npm wrapper, not `next`.** The `next` process survives and keeps holding the port, and the next `next dev` refuses to start with "Another next dev server is already running." Free the port properly:
+8. **`flex-1` does NOT produce equal columns when the items have different padding.** `flex: 1 1 0%` distributes the *free* space equally *on top of* each item's padding + border, so a card with 48px of horizontal padding ends up wider than one with 34px. `min-w-0` does not help — it is not a min-width floor. This is exactly why the Figma video row measures 415.33 / 409.33 / 423.33 rather than three equal 416s. **Use `grid-cols-N` whenever columns must actually be equal.**
+9. **Killing a dev server kills the npm wrapper, not `next`.** The `next` process survives and keeps holding the port, and the next `next dev` refuses to start with "Another next dev server is already running." Free the port properly:
    ```powershell
    Get-NetTCPConnection -State Listen -LocalPort 3000 |
      ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
@@ -180,7 +207,8 @@ Desktop capture is straightforward; for mobile use the iframe harness described 
 | 1 | Header / nav | ✅ | ✅ | Fixed; mobile overlay nav working (no Figma reference — designed to match) |
 | 2 | Hero | ✅ | ✅ | `22805:231` / `22805:589` |
 | 3 | 01. Straight answers | ✅ | ✅ | `22805:284` / `22805:631` — no assets, pure type |
-| 4 | — remaining sections TBD from `22805:230` / `22805:588` — | ⬜ | ⬜ | |
+| 4 | 02. Real patients (`#results`) | ✅ | ✅ | `22805:306` / `22805:652` — draggable before/after |
+| 5 | — remaining sections TBD from `22805:230` / `22805:588` — | ⬜ | ⬜ | |
 
 **Frame stacking.** Desktop frames butt directly together down the page —
 Hero is `y=0 h=1313`, Straight answers is `y=1313 h=527` — so a section's own
@@ -191,8 +219,8 @@ and land at the same document offsets as the frames.
 
 **Known open items**
 - The mobile nav overlay has **no Figma reference** — its layout (stacked links with dividers, full-width CTA) was designed to fit the system. Replace if a real frame exists.
-- All CTAs are inert `<button>`s; no links/anchors wired.
-- Nav links point at `#results` / `#pricing` / `#surgeon` / `#faq`; those IDs don't exist until those sections are built.
+- All CTAs are inert `<button>`s; no links/anchors wired. The two video-card play buttons are inert too — there is no video source in the design.
+- Nav links point at `#results` / `#pricing` / `#surgeon` / `#faq`. Only `#results` exists so far (Testimonials). Sections with an id carry `scroll-mt-header lg:scroll-mt-header-lg` so anchor jumps clear the fixed header.
 
 ---
 

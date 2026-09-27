@@ -7,6 +7,7 @@
   --color-forest-700: #2a4a3b;
   --color-ink-900: #151816;
   --color-stone-500: #6b6f6c;
+  --color-stone-300: #dee1da;
   --color-bone-50: #faf9f6;
 
   /* ── Semantic ─────────────────────────────────────────────── */
@@ -26,6 +27,9 @@
   /* ── Fonts ────────────────────────────────────────────────── */
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  /* Inter, used ONLY for the Before/After chips — the one place the design
+     departs from Manrope. */
+  --font-tag: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   /* ── Type scale ───────────────────────────────────────────────
      Figma letterSpacing is expressed as a percentage of font size;
@@ -60,6 +64,22 @@
   --text-title-lg--line-height: 28px;
   --text-title-lg--letter-spacing: -0.3px;
 
+  /* Heading — Manrope Regular */
+  --text-heading: 34px;
+  --text-heading--line-height: 40px;
+  --text-heading--letter-spacing: -0.85px;
+  --text-heading-lg: 56px;
+  --text-heading-lg--line-height: 60px;
+  --text-heading-lg--letter-spacing: -1.96px;
+
+  /* Signature — Instrument Serif Italic (patient names on the video/quote cards) */
+  --text-signature: 26px;
+  --text-signature--line-height: 26px;
+  --text-signature--letter-spacing: -0.26px;
+  --text-signature-lg: 40px;
+  --text-signature-lg--line-height: 40px;
+  --text-signature-lg--letter-spacing: -0.4px;
+
   /* Statement — Manrope Regular */
   --text-statement: 26px;
   --text-statement--line-height: 34px;
@@ -69,20 +89,31 @@
   --text-statement-lg--letter-spacing: -1px;
 
   /* Body — Manrope Regular */
-  --text-body: 18px;
-  --text-body--line-height: 29px;
-  --text-body-large: 20px;
-  --text-body-large--line-height: 32px;
+  --text-body: 17px;
+  --text-body--line-height: 27px;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 29px;
   --text-body-sm: 15px;
   --text-body-sm--line-height: 24px;
   --text-body-sm-lg: 16px;
   --text-body-sm-lg--line-height: 26px;
+  /* Figma "Body Large". Named `lead` rather than `body-lg` so the `-lg`
+     suffix keeps meaning "desktop half of a pair" with no exceptions. */
+  --text-lead: 20px;
+  --text-lead--line-height: 32px;
 
-  /* UI — Manrope Medium / Regular */
+  /* Label — Manrope Medium */
+  --text-label: 13px;
+  --text-label--line-height: 18px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+
+  /* UI — Manrope Medium / Regular, Inter Semibold */
   --text-button: 16px;
   --text-button--line-height: 20px;
   --text-caption: 14px;
   --text-caption--line-height: 20px;
+  --text-tag: 12px;
 }
 
 body {

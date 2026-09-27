@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Manrope } from "next/font/google";
+import { Instrument_Serif, Inter, Manrope } from "next/font/google";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -17,6 +17,14 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
+// Only the Before/After chips use Inter, so just the one weight is loaded.
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["600"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Candor Implant Studio — Smile again. For good.",
   description:
@@ -27,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${instrumentSerif.variable} h-full antialiased`}
+      className={`${manrope.variable} ${instrumentSerif.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
