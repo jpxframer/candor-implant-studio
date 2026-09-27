@@ -64,8 +64,12 @@ export function SiteHeader() {
             <span className="text-[20px] leading-[20px] font-medium text-accent">
               CANDOR
             </span>
+            {/* The leading space is intentional (and in the Figma source): it
+                optically aligns "Implant" with the "C" of CANDOR above. It has
+                to be a non-breaking space — a plain leading space is collapsed
+                away by the browser. */}
             <span className="text-[10px] leading-[10px] font-semibold text-forest-700">
-              Implant Studio
+              &nbsp;Implant Studio
             </span>
           </span>
         </Link>
