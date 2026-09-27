@@ -2,7 +2,7 @@
 
 > Living handoff doc. **Update the Progress table and Decisions log every time a section lands**, so any future session can resume cold without re-deriving context.
 
-Last updated: 2026-09-27 — Section 06 "Candidate quiz" complete (3 questions + result form).
+Last updated: 2026-09-27 — FAQ and footer complete. Homepage finished.
 
 ---
 
@@ -52,6 +52,8 @@ src/
     pricing.tsx          # included-items accordion (client)
     surgeon.tsx
     candidate-quiz.tsx   # 3-question quiz → result form (client)
+    faq.tsx              # question accordion (client)
+    site-footer.tsx
     ui/button.tsx        # primary | secondary
     ui/before-after.tsx  # draggable comparison slider (client)
   lib/utils.ts        # cn()
@@ -250,6 +252,24 @@ Pills use `grid grid-cols-2 … lg:flex` — grid gives the mobile 2-then-1 layo
 - In the frame, question 1's *first card* is drawn selected — that is the design showing the selected state, not a default. Nothing is selected on load.
 - **Open question:** the written direction asks for "a full width container with a thin border and generous inner padding", but neither delivered frame has that container — content sits directly on the page. The frames were followed. Add the border if that direction was the intent.
 
+**FAQ (§`faq.tsx`)** — left column `lg:w-[384px]` + list `lg:flex-1`, gap 32; items gap 16. Same accordion behaviour as Pricing (one open at a time, clicking the open one closes it, panels conditionally rendered) but the item chrome is a **full rounded border at both breakpoints**, where Pricing switches to a bottom rule on desktop. Reuses `chevron-down.svg`. Marked up as a `<dl>`: `<dt>` holds the toggle, `<dd>` the answer. **The frame shows five questions; Promise's copy has six** — all six ship, which is why the section measures 742 rather than the frame's 652 (exactly one 74px row + 16px gap).
+
+**Footer spacing (§`site-footer.tsx`)**
+
+| Gap | Mobile | Desktop |
+| --- | --- | --- |
+| Section padding | 25 | 75 |
+| Brand block ↔ contact columns | 24 (stacked) | 16 (row) |
+| Between contact columns | 16 | 100 |
+| Label ↔ its lines | 4 | 4 |
+| Top row ↔ oversized lockup | 24 | 50 |
+
+- The contact block is `lg:w-[818px] lg:shrink-0`; the brand column takes the rest (462 at 1440).
+- **The oversized wordmark uses container query units, not two hardcoded scales.** Its proportions are identical in both frames — the mark is 23.87% of the row, "CANDOR" 15.91%, "Implant Studio" 7.96% — so `@container` plus `w-[23.8704cqw]` / `text-[15.9136cqw]` / `text-[7.9568cqw]` reproduces both exactly from one set of values. Verified: mark 309.4 / 83.5 and "CANDOR" 206.24px / 55.6976px against Figma's 309.36 / 83.546 and 206.24 / 55.698. It also scales cleanly at every width in between, which two fixed scales would not.
+- The big mark reuses `icons/logo-mark.svg` — it is the same vector, and SVG scales losslessly, so no second asset was needed.
+- The giant "Implant Studio" carries the **same leading `&nbsp;`** as the header wordmark (gotcha #7); at 103px that space is a visible indent, and it is deliberate.
+- The iPhone home indicator in the mobile frame is device chrome and is **not** implemented, same as the status bar.
+
 > When a flex container **changes direction** at a breakpoint, cross-axis alignment must be scoped to that breakpoint too. Here the eyebrow has to be top-aligned beside the statement on desktop, but `items-start` on the mobile *column* would collapse the statement to its content width — so it is written `lg:items-start`, never bare `items-start`.
 
 ---
@@ -298,7 +318,11 @@ Desktop capture is straightforward; for mobile use the iframe harness described 
 | 6 | 04. Pricing (`#pricing`) | ✅ | ✅ | `22805:411` / `22805:722` — accordion |
 | 7 | 05. Your surgeon (`#surgeon`) | ✅ | ✅ | `22805:458` / `22805:768` |
 | 8 | 06. Candidate quiz (`#candidate`) | ✅ | ✅ | `22805:488` / `22805:797` — only Q1 designed |
-| 9 | — remaining sections TBD from `22805:230` / `22805:588` — | ⬜ | ⬜ | |
+| 9 | 07. Questions / FAQ (`#faq`) | ✅ | ✅ | `22805:521` / `22805:830` — 6 Qs, frame shows 5 |
+| 10 | Footer | ✅ | ✅ | `22805:558` / `22805:867` |
+
+**The homepage is complete** — every section from the desktop (`22805:230`) and
+mobile (`22805:588`) page frames is implemented.
 
 **Frame stacking.** Desktop frames butt directly together down the page —
 Hero is `y=0 h=1313`, Straight answers is `y=1313 h=527` — so a section's own
@@ -311,7 +335,7 @@ and land at the same document offsets as the frames.
 - The mobile nav overlay has **no Figma reference** — its layout (stacked links with dividers, full-width CTA) was designed to fit the system. Replace if a real frame exists.
 - All CTAs are inert `<button>`s; no links/anchors wired. The two video-card play buttons are inert too — there is no video source in the design. The "Am I a candidate?" buttons would naturally point at `#candidate` (the quiz) — not wired yet.
 - The quiz form has **no backend**: submitting just swaps to the confirmation state. Nothing is sent or stored.
-- Nav links point at `#results` / `#pricing` / `#surgeon` / `#faq`. All resolve except `#faq`. Sections with an id carry `scroll-mt-header lg:scroll-mt-header-lg` so anchor jumps clear the fixed header.
+- Nav links point at `#results` / `#pricing` / `#surgeon` / `#faq` — **all four now resolve**. Sections with an id carry `scroll-mt-header lg:scroll-mt-header-lg` so anchor jumps clear the fixed header.
 
 ---
 
